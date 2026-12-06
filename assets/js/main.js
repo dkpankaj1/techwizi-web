@@ -536,14 +536,12 @@
 
     var rebuild = function () {
       if (!slides.length) return;
-      if (!slides[0].getBoundingClientRect().width) return; /* not laid out yet */
+      if (!slides[0].getBoundingClientRect().width)
+        return; /* not laid out yet */
       var anchor = firstVisibleIndex();
       calcPages();
       renderDots();
-      var page = Math.min(
-        pageCount - 1,
-        Math.floor(anchor / perView())
-      );
+      var page = Math.min(pageCount - 1, Math.floor(anchor / perView()));
       track.scrollLeft = pageOffset(page);
       syncState();
     };
@@ -563,5 +561,142 @@
         goToPage(next);
       }, 6000);
     }
+  }
+
+  /* ---------------- Enquiry form validation (TASK-015, REQ-050…057) ---------------- */
+  var enquiryForm = document.querySelector('[data-enquiry-form]');
+  if (enquiryForm) {
+    var summaryBox = document.querySelector('[data-form-summary]');
+    var summaryList = document.querySelector('[data-form-errors]');
+    var successBox = document.querySelector('[data-form-success]');
+    var submitted = false;
+
+    var setError = function (field, message) {
+      var errorEl = document.getElementById(field.id + '-error');
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      }
+      field.setAttribute('aria-invalid', 'true');
+      field.classList.add('is-invalid');
+    };
+
+    var clearError = function (field) {
+      var errorEl = document.getElementById(field.id + '-error');
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+      field.removeAttribute('aria-invalid');
+      field.classList.remove('is-invalid');
+    };
+
+    var labelFor = function (field) {
+      var label = enquiryForm.querySelector('label[for="' + field.id + '"]');
+      return label ? label.textContent.replace('*', '').trim() : field.name;
+    };
+
+    var fieldMessage = function (field) {
+      var value = (field.value || '').trim();
+
+      if (field.type === 'checkbox') {
+        return field.checked ? '' : 'Please confirm before submitting.';
+      }
+      if (field.required && !value) {
+        return labelFor(field) + ' is required.';
+      }
+      if (!value) return '';
+
+      if (field.id === 'enquiry-name') {
+        if (value.length < 2) return 'Please enter at least 2 characters.';
+        if (value.length > 100) return 'Please keep this under 100 characters.';
+      }
+      if (field.id === 'enquiry-email') {
+        if (value.length > 254) return 'Please enter a valid email address.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+          return 'Please enter a valid email address (e.g. name@example.com).';
+        }
+      }
+      if (field.id === 'enquiry-phone') {
+        if (!/^[0-9+()\-\s]+$/.test(value)) {
+          return 'Please use digits, spaces and + ( ) - only.';
+        }
+        var digits = value.replace(/\D/g, '');
+        if (digits.length < 7 || digits.length > 15) {
+          return 'Please enter a phone number with 7 to 15 digits.';
+        }
+      }
+      if (field.id === 'enquiry-message') {
+        if (value.length < 10) return 'Please give us at least 10 characters.';
+        if (value.length > 2000)
+          return 'Please keep your message under 2000 characters.';
+      }
+      if (field.id === 'enquiry-subject' && value.length > 150) {
+        return 'Please keep the subject under 150 characters.';
+      }
+      return '';
+    };
+
+    var fields = Array.prototype.slice.call(
+      enquiryForm.querySelectorAll('input, select, textarea')
+    );
+
+    var validateField = function (field) {
+      var message = fieldMessage(field);
+      if (message) setError(field, message);
+      else clearError(field);
+      return message;
+    };
+
+    fields.forEach(function (field) {
+      field.addEventListener('blur', function () {
+        if (submitted) validateField(field);
+      });
+      field.addEventListener('input', function () {
+        if (submitted) validateField(field);
+      });
+    });
+
+    enquiryForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      submitted = true;
+      var problems = [];
+
+      fields.forEach(function (field) {
+        var message = validateField(field);
+        if (message) {
+          problems.push({ field: field, message: message });
+        }
+      });
+
+      if (problems.length) {
+        if (successBox) successBox.hidden = true;
+        if (summaryBox && summaryList) {
+          summaryList.textContent = '';
+          problems.forEach(function (problem) {
+            var item = document.createElement('li');
+            var link = document.createElement('a');
+            link.href = '#' + problem.field.id;
+            link.textContent = problem.message;
+            link.className = 'underline';
+            item.appendChild(link);
+            summaryList.appendChild(item);
+          });
+          summaryBox.hidden = false;
+          summaryBox.focus();
+        }
+        return;
+      }
+
+      if (summaryBox) summaryBox.hidden = true;
+      if (successBox) {
+        successBox.hidden = false;
+        successBox.focus();
+      }
+      /* Nothing is sent and nothing is stored (REQ-056, REQ-103). */
+      enquiryForm.reset();
+      submitted = false;
+      fields.forEach(clearError);
+    });
   }
 })();
