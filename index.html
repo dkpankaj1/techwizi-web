@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wizi — Web, Software &amp; IT Solutions</title>
+  <meta name="description" content="Wizi delivers web development, custom software, mobile apps, CCTV &amp; security and IT solutions. Explore our services and get in touch.">
+  <meta name="theme-color" content="#f97316">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <!-- Open Graph (finalize per-page in TASK-017) -->
+  <meta property="og:title" content="Wizi — Web, Software &amp; IT Solutions">
+  <meta property="og:description" content="Wizi delivers web, software, mobile and IT solutions.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/Logo.png">
+  <meta property="og:url" content="https://example.com/">
+
+  <!-- Fonts: Poppins (headings) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS (Play CDN — no build toolchain; production CSS compiled later, REQ-082) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: "#f97316", dark: "#ea580c", darker: "#c2410c", light: "#ffedd5" },
+            ink: "#0f172a", slate: "#334155", muted: "#64748b", border: "#e2e8f0",
+            cloud: "#f8fafc", surface: "#ffffff", bg: "#f8fafc",
+            success: "#16a34a", error: "#dc2626", warning: "#d97706", info: "#0891b2"
+          },
+          fontFamily: {
+            heading: ["Poppins", "system-ui", "sans-serif"],
+            body: ["Inter", "system-ui", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Base styles & design tokens -->
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="bg-bg text-ink font-body">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ==== Shared header (placeholder — full build in TASK-002/003) ==== -->
+  <header class="bg-surface border-b border-border">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2">
+        <img src="images/Logo.png" alt="Wizi" width="120" height="36" class="h-9 w-auto">
+        <span class="sr-only">Wizi home</span>
+      </a>
+      <nav aria-label="Primary" class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate">
+        <a href="index.html" class="hover:text-primary-darker">Home</a>
+        <a href="about.html" class="hover:text-primary-darker">About</a>
+        <a href="services.html" class="hover:text-primary-darker">Services</a>
+        <a href="projects.html" class="hover:text-primary-darker">Projects</a>
+        <a href="testimonials.html" class="hover:text-primary-darker">Testimonials</a>
+        <a href="contact.html" class="hover:text-primary-darker">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==== Main ==== -->
+  <main id="main" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+    <section aria-labelledby="scaffold-title" class="text-center max-w-2xl mx-auto">
+      <p class="inline-block rounded-full bg-primary-light px-3 py-1 text-xs font-semibold text-primary-darker mb-4">
+        TASK-001 · Foundation
+      </p>
+      <h1 id="scaffold-title" class="text-3xl sm:text-4xl font-bold tracking-tight">
+        Wizi website scaffold is ready
+      </h1>
+      <p class="mt-4 text-slate">
+        Design tokens, Google Fonts (Poppins / Inter) and the Tailwind setup are in place.
+        Pages and components are built in the following tasks.
+      </p>
+      <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="contact.html" class="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 text-base font-semibold text-ink shadow-sm hover:bg-primary-dark">
+          Request a service
+        </a>
+        <a href="services.html" class="inline-flex items-center justify-center rounded-md border border-border bg-surface px-6 py-3 text-base font-semibold text-ink hover:bg-cloud">
+          View services
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==== Shared footer (placeholder — full build in TASK-002) ==== -->
+  <footer class="bg-surface border-t border-border">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 text-sm text-muted">
+      <p>&copy; <span id="year"></span> Wizi. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
