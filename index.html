@@ -67,7 +67,7 @@
     </script>
 
     <!-- Base styles & design tokens -->
-    <link rel="stylesheet" href="assets/css/main.css?v=7" />
+    <link rel="stylesheet" href="assets/css/main.css?v=8" />
   </head>
   <body class="bg-bg text-ink font-body">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -1031,24 +1031,23 @@
           >
             Contact
           </h2>
-          <!-- Placeholder contact details — real values via centralized config (TASK-016 / TASK-022, OQ-05) -->
+          <!-- Contact details are hydrated from assets/js/site-config.js (TASK-016, REQ-117) -->
           <address class="mt-4 not-italic text-sm space-y-2 text-slate-400">
-            <p>123 Business Avenue, Suite 100<br />Your City, 00000</p>
             <p>
-              <a href="tel:+15550102030" class="footer-link"
-                >+1 (555) 010-2030</a
-              >
+              <span data-site="address-line1"></span><br />
+              <span data-site="address-line2"></span>
             </p>
             <p>
-              <a href="mailto:hello@wizi.example" class="footer-link"
-                >hello@wizi.example</a
-              >
+              <a href="#" class="footer-link" data-site="phone"></a>
+            </p>
+            <p>
+              <a href="#" class="footer-link" data-site="email"></a>
             </p>
           </address>
           <ul class="mt-4 flex gap-3">
             <li>
               <a
-                href="https://www.facebook.com/"
+                data-site-social="facebook"
                 class="footer-social"
                 aria-label="Wizi on Facebook"
                 target="_blank"
@@ -1070,7 +1069,7 @@
             </li>
             <li>
               <a
-                href="https://www.instagram.com/"
+                data-site-social="instagram"
                 class="footer-social"
                 aria-label="Wizi on Instagram"
                 target="_blank"
@@ -1092,7 +1091,7 @@
             </li>
             <li>
               <a
-                href="https://www.linkedin.com/"
+                data-site-social="linkedin"
                 class="footer-social"
                 aria-label="Wizi on LinkedIn"
                 target="_blank"
@@ -1235,7 +1234,8 @@
       </ul>
     </nav>
 
-    <script src="assets/js/main.js?v=7" defer></script>
+    <script src="assets/js/site-config.js" defer></script>
+    <script src="assets/js/main.js?v=8" defer></script>
     <script>
       document.getElementById('year').textContent = new Date().getFullYear();
     </script>

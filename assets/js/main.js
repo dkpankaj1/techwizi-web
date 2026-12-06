@@ -276,4 +276,65 @@
 
     applyFilter('all');
   }
+
+  /* ---------------- Centralized contact config hydration (TASK-016, REQ-117) ---------------- */
+  var siteConfig = window.wiziConfig;
+  if (siteConfig) {
+    var fillText = function (selector, value) {
+      if (!value) return;
+      Array.prototype.forEach.call(
+        document.querySelectorAll(selector),
+        function (el) {
+          el.textContent = value;
+        }
+      );
+    };
+    var fillLink = function (selector, href, label) {
+      if (!href) return;
+      Array.prototype.forEach.call(
+        document.querySelectorAll(selector),
+        function (el) {
+          el.setAttribute('href', href);
+          if (label) el.textContent = label;
+        }
+      );
+    };
+
+    if (siteConfig.address) {
+      fillText('[data-site="address-line1"]', siteConfig.address.line1);
+      fillText('[data-site="address-line2"]', siteConfig.address.line2);
+    }
+    if (siteConfig.phone) {
+      fillLink(
+        '[data-site="phone"]',
+        siteConfig.phone.href,
+        siteConfig.phone.display
+      );
+    }
+    if (siteConfig.email) {
+      fillLink(
+        '[data-site="email"]',
+        siteConfig.email.href,
+        siteConfig.email.display
+      );
+    }
+    fillText('[data-site="hours"]', siteConfig.hours);
+    fillLink('[data-site="maps"]', siteConfig.mapsUrl);
+
+    if (siteConfig.socials) {
+      Array.prototype.forEach.call(
+        document.querySelectorAll('[data-site-social]'),
+        function (el) {
+          var key = el.getAttribute('data-site-social');
+          var social = siteConfig.socials[key];
+          if (!social) return;
+          el.setAttribute('href', social.url);
+          el.setAttribute(
+            'aria-label',
+            siteConfig.brand + ' on ' + social.name
+          );
+        }
+      );
+    }
+  }
 })();
