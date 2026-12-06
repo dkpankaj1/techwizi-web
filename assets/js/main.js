@@ -115,12 +115,27 @@
     var menu = dd.querySelector('.dropdown-menu');
     if (!btn || !menu) return;
 
-    btn.addEventListener('click', function () {
+    function toggleMenu() {
       var willOpen = menu.hidden;
       closeAllDropdowns(dd);
       menu.hidden = !willOpen;
       btn.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      toggleMenu();
     });
+
+    // Clicking the label ("Services" / "Projects") toggles the menu instead of
+    // navigating away (JS enhancement; no-JS still follows the link).
+    var navLink = dd.querySelector('a.nav-link');
+    if (navLink) {
+      navLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        toggleMenu();
+      });
+    }
 
     dd.addEventListener('keydown', function (e) {
       var items = Array.prototype.slice.call(
