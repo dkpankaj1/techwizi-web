@@ -63,7 +63,8 @@ h6 {
   font-family: var(--font-heading);
   font-weight: 600;
   line-height: 1.2;
-  color: var(--color-ink);
+  /* Inherit so headings stay visible on inverted (dark/gradient) sections */
+  color: inherit;
 }
 
 /* ---------- Accessibility ---------- */
