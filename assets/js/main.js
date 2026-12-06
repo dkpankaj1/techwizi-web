@@ -276,4 +276,440 @@
 
     applyFilter('all');
   }
+
+  /* ---------------- Centralized contact config hydration (TASK-016, REQ-117) ---------------- */
+  var siteConfig = window.wiziConfig;
+  if (siteConfig) {
+    var fillText = function (selector, value) {
+      if (!value) return;
+      Array.prototype.forEach.call(
+        document.querySelectorAll(selector),
+        function (el) {
+          el.textContent = value;
+        }
+      );
+    };
+    var fillLink = function (selector, href, label) {
+      if (!href) return;
+      Array.prototype.forEach.call(
+        document.querySelectorAll(selector),
+        function (el) {
+          el.setAttribute('href', href);
+          if (label) el.textContent = label;
+        }
+      );
+    };
+
+    if (siteConfig.address) {
+      fillText('[data-site="address-line1"]', siteConfig.address.line1);
+      fillText('[data-site="address-line2"]', siteConfig.address.line2);
+    }
+    if (siteConfig.phone) {
+      fillLink(
+        '[data-site="phone"]',
+        siteConfig.phone.href,
+        siteConfig.phone.display
+      );
+    }
+    if (siteConfig.email) {
+      fillLink(
+        '[data-site="email"]',
+        siteConfig.email.href,
+        siteConfig.email.display
+      );
+    }
+    fillText('[data-site="hours"]', siteConfig.hours);
+    fillLink('[data-site="maps"]', siteConfig.mapsUrl);
+
+    /* href-only hooks (used where the visible text is composed in markup) */
+    Array.prototype.forEach.call(
+      document.querySelectorAll('[data-site-href]'),
+      function (el) {
+        var key = el.getAttribute('data-site-href');
+        var href = '';
+        if (key === 'phone' && siteConfig.phone) href = siteConfig.phone.href;
+        if (key === 'email' && siteConfig.email) href = siteConfig.email.href;
+        if (key === 'maps' && siteConfig.mapsUrl) href = siteConfig.mapsUrl;
+        if (href) el.setAttribute('href', href);
+      }
+    );
+
+    if (siteConfig.socials) {
+      Array.prototype.forEach.call(
+        document.querySelectorAll('[data-site-social]'),
+        function (el) {
+          var key = el.getAttribute('data-site-social');
+          var social = siteConfig.socials[key];
+          if (!social) return;
+          el.setAttribute('href', social.url);
+          el.setAttribute(
+            'aria-label',
+            siteConfig.brand + ' on ' + social.name
+          );
+        }
+      );
+    }
+  }
+
+  /* ---------------- Testimonial carousel (TASK-013, REQ-049) ---------------- */
+  var carousel = document.querySelector('[data-carousel]');
+  if (carousel) {
+    var track = carousel.querySelector('[data-carousel-track]');
+    var prevBtn = carousel.querySelector('[data-carousel-prev]');
+    var nextBtn = carousel.querySelector('[data-carousel-next]');
+    var dotsWrap = carousel.querySelector('[data-carousel-dots]');
+    var statusEl = carousel.querySelector('[data-carousel-status]');
+    var reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    var pageCount = 1;
+    var currentPage = 0;
+    var autoTimer = null;
+    var paused = false;
+    var slides = track.querySelectorAll('[data-carousel-slide]');
+
+    var scrollBehavior = function () {
+      return reduceMotion ? 'auto' : 'smooth';
+    };
+
+    /* Cards fully visible per view, measured from the first slide + gap. */
+    var perView = function () {
+      if (!slides.length) return 1;
+      var slideWidth = slides[0].getBoundingClientRect().width;
+      if (!slideWidth) return 1;
+      var styles = window.getComputedStyle(track);
+      var gap = parseFloat(styles.columnGap || styles.gap) || 0;
+      return Math.max(
+        1,
+        Math.round((track.clientWidth + gap) / (slideWidth + gap))
+      );
+    };
+
+    /* Slide index a page starts at; the final page is clamped to the end. */
+    var pageStart = function (page) {
+      var pv = perView();
+      return Math.max(0, Math.min(page * pv, slides.length - pv));
+    };
+
+    var pageOffset = function (page) {
+      var slide = slides[pageStart(page)];
+      return slide ? slide.offsetLeft : 0;
+    };
+
+    var goToPage = function (index) {
+      var target = Math.max(0, Math.min(index, pageCount - 1));
+      var left = pageOffset(target);
+      if (typeof track.scrollTo === 'function') {
+        track.scrollTo({ left: left, behavior: scrollBehavior() });
+      } else {
+        track.scrollLeft = left;
+      }
+    };
+
+    var stopAuto = function () {
+      if (autoTimer) {
+        window.clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    };
+
+    var userInteracted = function () {
+      paused = true;
+      stopAuto();
+    };
+
+    var calcPages = function () {
+      pageCount = Math.max(1, Math.ceil(slides.length / perView()));
+    };
+
+    var syncState = function () {
+      calcPages();
+      if (dotsWrap && dotsWrap.children.length !== pageCount) {
+        renderDots();
+      }
+      var nearest = 0;
+      var shortest = Infinity;
+      for (var p = 0; p < pageCount; p += 1) {
+        var distance = Math.abs(track.scrollLeft - pageOffset(p));
+        if (distance < shortest) {
+          shortest = distance;
+          nearest = p;
+        }
+      }
+      currentPage = Math.min(pageCount - 1, Math.max(0, nearest));
+      if (dotsWrap) {
+        Array.prototype.forEach.call(
+          dotsWrap.querySelectorAll('[data-page]'),
+          function (dot) {
+            dot.setAttribute(
+              'aria-current',
+              parseInt(dot.getAttribute('data-page'), 10) === currentPage
+                ? 'true'
+                : 'false'
+            );
+          }
+        );
+      }
+      if (prevBtn) prevBtn.disabled = currentPage === 0;
+      if (nextBtn) nextBtn.disabled = currentPage >= pageCount - 1;
+      if (statusEl) {
+        statusEl.textContent =
+          'Slide group ' + (currentPage + 1) + ' of ' + pageCount;
+      }
+    };
+
+    var renderDots = function () {
+      if (!dotsWrap) return;
+      dotsWrap.textContent = '';
+      for (var i = 0; i < pageCount; i += 1) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot';
+        dot.setAttribute('data-page', String(i));
+        dot.setAttribute('aria-label', 'Go to slide group ' + (i + 1));
+        dot.addEventListener('click', function (event) {
+          var idx = parseInt(event.currentTarget.getAttribute('data-page'), 10);
+          userInteracted();
+          goToPage(idx);
+        });
+        dotsWrap.appendChild(dot);
+      }
+    };
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        userInteracted();
+        goToPage(currentPage - 1);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        userInteracted();
+        goToPage(currentPage + 1);
+      });
+    }
+
+    /* Keyboard: arrow/Home/End keys move the carousel while it has focus. */
+    carousel.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        userInteracted();
+        goToPage(currentPage + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        userInteracted();
+        goToPage(currentPage - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        userInteracted();
+        goToPage(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        userInteracted();
+        goToPage(pageCount - 1);
+      }
+    });
+
+    /* Pause auto-slide while hovering or when focus is inside. */
+    carousel.addEventListener('mouseenter', function () {
+      paused = true;
+    });
+    carousel.addEventListener('mouseleave', function () {
+      paused = false;
+    });
+    carousel.addEventListener('focusin', function () {
+      paused = true;
+    });
+    carousel.addEventListener('focusout', function () {
+      paused = false;
+    });
+
+    var rafPending = false;
+    track.addEventListener('scroll', function () {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(function () {
+        rafPending = false;
+        syncState();
+      });
+    });
+
+    /* Index of the first slide still (partly) in view. */
+    var firstVisibleIndex = function () {
+      for (var i = 0; i < slides.length; i += 1) {
+        if (
+          slides[i].offsetLeft + slides[i].offsetWidth >
+          track.scrollLeft + 2
+        ) {
+          return i;
+        }
+      }
+      return 0;
+    };
+
+    var rebuild = function () {
+      if (!slides.length) return;
+      if (!slides[0].getBoundingClientRect().width)
+        return; /* not laid out yet */
+      var anchor = firstVisibleIndex();
+      calcPages();
+      renderDots();
+      var page = Math.min(pageCount - 1, Math.floor(anchor / perView()));
+      track.scrollLeft = pageOffset(page);
+      syncState();
+    };
+
+    rebuild();
+    window.addEventListener('resize', rebuild);
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', rebuild);
+    }
+    window.requestAnimationFrame(rebuild);
+
+    /* Optional auto-slide - disabled when reduced motion is requested (AC-3). */
+    if (!reduceMotion) {
+      autoTimer = window.setInterval(function () {
+        if (paused) return;
+        var next = currentPage + 1 >= pageCount ? 0 : currentPage + 1;
+        goToPage(next);
+      }, 6000);
+    }
+  }
+
+  /* ---------------- Enquiry form validation (TASK-015, REQ-050…057) ---------------- */
+  var enquiryForm = document.querySelector('[data-enquiry-form]');
+  if (enquiryForm) {
+    var summaryBox = document.querySelector('[data-form-summary]');
+    var summaryList = document.querySelector('[data-form-errors]');
+    var successBox = document.querySelector('[data-form-success]');
+    var submitted = false;
+
+    var setError = function (field, message) {
+      var errorEl = document.getElementById(field.id + '-error');
+      if (errorEl) {
+        errorEl.textContent = message;
+        errorEl.hidden = false;
+      }
+      field.setAttribute('aria-invalid', 'true');
+      field.classList.add('is-invalid');
+    };
+
+    var clearError = function (field) {
+      var errorEl = document.getElementById(field.id + '-error');
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+      field.removeAttribute('aria-invalid');
+      field.classList.remove('is-invalid');
+    };
+
+    var labelFor = function (field) {
+      var label = enquiryForm.querySelector('label[for="' + field.id + '"]');
+      return label ? label.textContent.replace('*', '').trim() : field.name;
+    };
+
+    var fieldMessage = function (field) {
+      var value = (field.value || '').trim();
+
+      if (field.type === 'checkbox') {
+        return field.checked ? '' : 'Please confirm before submitting.';
+      }
+      if (field.required && !value) {
+        return labelFor(field) + ' is required.';
+      }
+      if (!value) return '';
+
+      if (field.id === 'enquiry-name') {
+        if (value.length < 2) return 'Please enter at least 2 characters.';
+        if (value.length > 100) return 'Please keep this under 100 characters.';
+      }
+      if (field.id === 'enquiry-email') {
+        if (value.length > 254) return 'Please enter a valid email address.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+          return 'Please enter a valid email address (e.g. name@example.com).';
+        }
+      }
+      if (field.id === 'enquiry-phone') {
+        if (!/^[0-9+()\-\s]+$/.test(value)) {
+          return 'Please use digits, spaces and + ( ) - only.';
+        }
+        var digits = value.replace(/\D/g, '');
+        if (digits.length < 7 || digits.length > 15) {
+          return 'Please enter a phone number with 7 to 15 digits.';
+        }
+      }
+      if (field.id === 'enquiry-message') {
+        if (value.length < 10) return 'Please give us at least 10 characters.';
+        if (value.length > 2000)
+          return 'Please keep your message under 2000 characters.';
+      }
+      if (field.id === 'enquiry-subject' && value.length > 150) {
+        return 'Please keep the subject under 150 characters.';
+      }
+      return '';
+    };
+
+    var fields = Array.prototype.slice.call(
+      enquiryForm.querySelectorAll('input, select, textarea')
+    );
+
+    var validateField = function (field) {
+      var message = fieldMessage(field);
+      if (message) setError(field, message);
+      else clearError(field);
+      return message;
+    };
+
+    fields.forEach(function (field) {
+      field.addEventListener('blur', function () {
+        if (submitted) validateField(field);
+      });
+      field.addEventListener('input', function () {
+        if (submitted) validateField(field);
+      });
+    });
+
+    enquiryForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      submitted = true;
+      var problems = [];
+
+      fields.forEach(function (field) {
+        var message = validateField(field);
+        if (message) {
+          problems.push({ field: field, message: message });
+        }
+      });
+
+      if (problems.length) {
+        if (successBox) successBox.hidden = true;
+        if (summaryBox && summaryList) {
+          summaryList.textContent = '';
+          problems.forEach(function (problem) {
+            var item = document.createElement('li');
+            var link = document.createElement('a');
+            link.href = '#' + problem.field.id;
+            link.textContent = problem.message;
+            link.className = 'underline';
+            item.appendChild(link);
+            summaryList.appendChild(item);
+          });
+          summaryBox.hidden = false;
+          summaryBox.focus();
+        }
+        return;
+      }
+
+      if (summaryBox) summaryBox.hidden = true;
+      if (successBox) {
+        successBox.hidden = false;
+        successBox.focus();
+      }
+      /* Nothing is sent and nothing is stored (REQ-056, REQ-103). */
+      enquiryForm.reset();
+      submitted = false;
+      fields.forEach(clearError);
+    });
+  }
 })();
