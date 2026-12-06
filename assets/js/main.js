@@ -209,4 +209,71 @@
       Array.prototype.forEach.call(counters, runCounter);
     }
   }
+
+  /* ---------------- Project category filter (TASK-011, REQ-035/036) ---------------- */
+  var filterGroup = document.querySelector('[data-filter-group]');
+  var projectList = document.querySelector('[data-project-list]');
+  if (filterGroup && projectList) {
+    var filterButtons = filterGroup.querySelectorAll('[data-filter]');
+    var projectItems = projectList.querySelectorAll('[data-category]');
+    var emptyState = document.querySelector('[data-project-empty]');
+    var statusEl = document.querySelector('[data-filter-status]');
+
+    var applyFilter = function (value) {
+      var shown = 0;
+      Array.prototype.forEach.call(projectItems, function (item) {
+        var match =
+          value === 'all' || item.getAttribute('data-category') === value;
+        item.hidden = !match;
+        if (match) shown += 1;
+      });
+      if (emptyState) emptyState.hidden = shown !== 0;
+      if (statusEl) {
+        statusEl.textContent =
+          shown === 1 ? '1 project shown' : shown + ' projects shown';
+      }
+    };
+
+    Array.prototype.forEach.call(filterButtons, function (btn) {
+      btn.addEventListener('click', function () {
+        var value = btn.getAttribute('data-filter') || 'all';
+        Array.prototype.forEach.call(filterButtons, function (b) {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        applyFilter(value);
+      });
+    });
+
+    /* Keyboard: arrow keys move between filter buttons (roving focus). */
+    filterGroup.addEventListener('keydown', function (e) {
+      var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+      if (keys.indexOf(e.key) === -1) return;
+      var list = Array.prototype.slice.call(filterButtons);
+      var i = list.indexOf(document.activeElement);
+      if (i === -1) return;
+      e.preventDefault();
+      if (e.key === 'ArrowRight') i = (i + 1) % list.length;
+      else if (e.key === 'ArrowLeft') i = (i - 1 + list.length) % list.length;
+      else if (e.key === 'Home') i = 0;
+      else i = list.length - 1;
+      list[i].focus();
+    });
+
+    /* Empty-state shortcut: "show all projects" (EC-10). */
+    var resetBtn = document.querySelector('[data-filter-reset]');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        Array.prototype.forEach.call(filterButtons, function (b) {
+          b.setAttribute(
+            'aria-pressed',
+            b.getAttribute('data-filter') === 'all' ? 'true' : 'false'
+          );
+        });
+        applyFilter('all');
+        if (filterButtons[0]) filterButtons[0].focus();
+      });
+    }
+
+    applyFilter('all');
+  }
 })();
