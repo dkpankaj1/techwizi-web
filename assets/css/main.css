@@ -153,3 +153,196 @@ h6 {
   background: var(--color-primary);
   color: var(--color-ink);
 }
+
+/* ---------- Desktop dropdowns (TASK-003) ---------- */
+.nav-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  color: var(--color-slate);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.nav-caret:hover {
+  color: var(--color-primary-darker);
+}
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  min-width: 16rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  z-index: 50;
+}
+.dropdown-menu[hidden] {
+  display: none;
+}
+.dropdown-link {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-slate);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.dropdown-link:hover,
+.dropdown-link:focus-visible {
+  background: var(--color-cloud);
+  color: var(--color-ink);
+}
+
+/* ---------- Mobile drawer (TASK-003) ---------- */
+.mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.5);
+}
+.mobile-drawer[hidden] {
+  display: none;
+}
+.mobile-drawer-panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  max-width: 22rem;
+  padding: 1.25rem;
+  overflow-y: auto;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+.mobile-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  width: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.mobile-nav {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mobile-nav > li {
+  border-bottom: 1px solid var(--color-border);
+}
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.75rem 0.25rem;
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.mobile-nav-link[aria-current="page"] {
+  color: var(--color-primary-darker);
+}
+.mobile-sub-toggle {
+  cursor: pointer;
+  list-style: none;
+}
+.mobile-sub-toggle::-webkit-details-marker {
+  display: none;
+}
+.mobile-sub-toggle::after {
+  content: "+";
+  margin-left: auto;
+  font-weight: 600;
+}
+.mobile-sub[open] .mobile-sub-toggle::after {
+  content: "\2212";
+}
+.mobile-sub-list {
+  margin: 0;
+  padding: 0 0 0.5rem 0.75rem;
+  list-style: none;
+}
+.mobile-sub-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-slate);
+  text-decoration: none;
+}
+.mobile-sub-link:hover {
+  color: var(--color-primary-darker);
+}
+.mobile-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+body.drawer-open {
+  overflow: hidden;
+}
+
+/* ---------- Mobile bottom navigation (TASK-003) ---------- */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -1px 6px rgba(15, 23, 42, 0.06);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.bottom-nav-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bottom-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 3.5rem;
+  padding: 0.4rem 0.25rem;
+  font-size: 0.7rem;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+.bottom-nav-link[aria-current="page"] {
+  color: var(--color-primary-darker);
+  font-weight: 600;
+}
+.bottom-nav-link svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 1023.98px) {
+  body {
+    padding-bottom: 4rem;
+  }
+}
