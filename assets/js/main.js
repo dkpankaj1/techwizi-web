@@ -170,7 +170,9 @@
   /* ---------------- Animated stat counters (TASK-007, REQ-006) ---------------- */
   var counters = document.querySelectorAll('[data-count]');
   if (counters.length) {
-    var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
     var runCounter = function (el) {
       var target = parseInt(el.getAttribute('data-count'), 10) || 0;
       if (prefersReduced) {
