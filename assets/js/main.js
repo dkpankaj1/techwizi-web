@@ -321,6 +321,19 @@
     fillText('[data-site="hours"]', siteConfig.hours);
     fillLink('[data-site="maps"]', siteConfig.mapsUrl);
 
+    /* href-only hooks (used where the visible text is composed in markup) */
+    Array.prototype.forEach.call(
+      document.querySelectorAll('[data-site-href]'),
+      function (el) {
+        var key = el.getAttribute('data-site-href');
+        var href = '';
+        if (key === 'phone' && siteConfig.phone) href = siteConfig.phone.href;
+        if (key === 'email' && siteConfig.email) href = siteConfig.email.href;
+        if (key === 'maps' && siteConfig.mapsUrl) href = siteConfig.mapsUrl;
+        if (href) el.setAttribute('href', href);
+      }
+    );
+
     if (siteConfig.socials) {
       Array.prototype.forEach.call(
         document.querySelectorAll('[data-site-social]'),
