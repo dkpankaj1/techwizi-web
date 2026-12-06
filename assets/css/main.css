@@ -7,19 +7,19 @@
 
 :root {
   /* ---- Brand ---- */
-  --color-primary: #f97316;        /* brand orange */
-  --color-primary-dark: #ea580c;   /* hover / dark surfaces */
+  --color-primary: #f97316; /* brand orange */
+  --color-primary-dark: #ea580c; /* hover / dark surfaces */
   --color-primary-darker: #c2410c; /* accessible text-on-light hover */
-  --color-primary-light: #ffedd5;  /* tinted backgrounds / badges */
+  --color-primary-light: #ffedd5; /* tinted backgrounds / badges */
 
   /* ---- Neutrals ---- */
-  --color-ink: #0f172a;            /* body text & headings */
-  --color-slate: #334155;          /* secondary text */
-  --color-muted: #64748b;          /* muted / captions */
-  --color-border: #e2e8f0;         /* borders / dividers */
-  --color-cloud: #f8fafc;          /* alt section bg */
-  --color-surface: #ffffff;        /* cards / nav */
-  --color-bg: #f8fafc;             /* page background */
+  --color-ink: #0f172a; /* body text & headings */
+  --color-slate: #334155; /* secondary text */
+  --color-muted: #64748b; /* muted / captions */
+  --color-border: #e2e8f0; /* borders / dividers */
+  --color-cloud: #f8fafc; /* alt section bg */
+  --color-surface: #ffffff; /* cards / nav */
+  --color-bg: #f8fafc; /* page background */
 
   /* ---- Semantic ---- */
   --color-success: #16a34a;
@@ -28,8 +28,8 @@
   --color-info: #0891b2;
 
   /* ---- Typography ---- */
-  --font-heading: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* ---- Radius / shadow ---- */
   --radius-sm: 0.375rem;
@@ -54,7 +54,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-heading);
   font-weight: 600;
   line-height: 1.2;

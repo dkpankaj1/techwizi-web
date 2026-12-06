@@ -5,9 +5,9 @@
  * enquiry form validation) are implemented in later tasks.
  */
 (function () {
-  "use strict";
+  'use strict';
 
   // Progressive-enhancement hook: lets CSS target JS-enabled browsers while
   // keeping core content readable with JS disabled (REQ-109).
-  document.documentElement.classList.add("js");
+  document.documentElement.classList.add('js');
 })();
