@@ -166,4 +166,47 @@
   document.addEventListener('click', function (e) {
     if (!e.target.closest('[data-dropdown]')) closeAllDropdowns(null);
   });
+
+  /* ---------------- Animated stat counters (TASK-007, REQ-006) ---------------- */
+  var counters = document.querySelectorAll('[data-count]');
+  if (counters.length) {
+    var prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    var runCounter = function (el) {
+      var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+      if (prefersReduced) {
+        el.textContent = target.toLocaleString();
+        return;
+      }
+      var start = null;
+      var dur = 1400;
+      var step = function (ts) {
+        if (start === null) start = ts;
+        var p = Math.min((ts - start) / dur, 1);
+        el.textContent = Math.floor(p * target).toLocaleString();
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target.toLocaleString();
+      };
+      requestAnimationFrame(step);
+    };
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) {
+              runCounter(en.target);
+              io.unobserve(en.target);
+            }
+          });
+        },
+        { threshold: 0.4 }
+      );
+      Array.prototype.forEach.call(counters, function (c) {
+        io.observe(c);
+      });
+    } else {
+      Array.prototype.forEach.call(counters, runCounter);
+    }
+  }
 })();
