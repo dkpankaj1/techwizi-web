@@ -337,4 +337,231 @@
       );
     }
   }
+
+  /* ---------------- Testimonial carousel (TASK-013, REQ-049) ---------------- */
+  var carousel = document.querySelector('[data-carousel]');
+  if (carousel) {
+    var track = carousel.querySelector('[data-carousel-track]');
+    var prevBtn = carousel.querySelector('[data-carousel-prev]');
+    var nextBtn = carousel.querySelector('[data-carousel-next]');
+    var dotsWrap = carousel.querySelector('[data-carousel-dots]');
+    var statusEl = carousel.querySelector('[data-carousel-status]');
+    var reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    var pageCount = 1;
+    var currentPage = 0;
+    var autoTimer = null;
+    var paused = false;
+    var slides = track.querySelectorAll('[data-carousel-slide]');
+
+    var scrollBehavior = function () {
+      return reduceMotion ? 'auto' : 'smooth';
+    };
+
+    /* Cards fully visible per view, measured from the first slide + gap. */
+    var perView = function () {
+      if (!slides.length) return 1;
+      var slideWidth = slides[0].getBoundingClientRect().width;
+      if (!slideWidth) return 1;
+      var styles = window.getComputedStyle(track);
+      var gap = parseFloat(styles.columnGap || styles.gap) || 0;
+      return Math.max(
+        1,
+        Math.round((track.clientWidth + gap) / (slideWidth + gap))
+      );
+    };
+
+    /* Slide index a page starts at; the final page is clamped to the end. */
+    var pageStart = function (page) {
+      var pv = perView();
+      return Math.max(0, Math.min(page * pv, slides.length - pv));
+    };
+
+    var pageOffset = function (page) {
+      var slide = slides[pageStart(page)];
+      return slide ? slide.offsetLeft : 0;
+    };
+
+    var goToPage = function (index) {
+      var target = Math.max(0, Math.min(index, pageCount - 1));
+      var left = pageOffset(target);
+      if (typeof track.scrollTo === 'function') {
+        track.scrollTo({ left: left, behavior: scrollBehavior() });
+      } else {
+        track.scrollLeft = left;
+      }
+    };
+
+    var stopAuto = function () {
+      if (autoTimer) {
+        window.clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    };
+
+    var userInteracted = function () {
+      paused = true;
+      stopAuto();
+    };
+
+    var calcPages = function () {
+      pageCount = Math.max(1, Math.ceil(slides.length / perView()));
+    };
+
+    var syncState = function () {
+      calcPages();
+      if (dotsWrap && dotsWrap.children.length !== pageCount) {
+        renderDots();
+      }
+      var nearest = 0;
+      var shortest = Infinity;
+      for (var p = 0; p < pageCount; p += 1) {
+        var distance = Math.abs(track.scrollLeft - pageOffset(p));
+        if (distance < shortest) {
+          shortest = distance;
+          nearest = p;
+        }
+      }
+      currentPage = Math.min(pageCount - 1, Math.max(0, nearest));
+      if (dotsWrap) {
+        Array.prototype.forEach.call(
+          dotsWrap.querySelectorAll('[data-page]'),
+          function (dot) {
+            dot.setAttribute(
+              'aria-current',
+              parseInt(dot.getAttribute('data-page'), 10) === currentPage
+                ? 'true'
+                : 'false'
+            );
+          }
+        );
+      }
+      if (prevBtn) prevBtn.disabled = currentPage === 0;
+      if (nextBtn) nextBtn.disabled = currentPage >= pageCount - 1;
+      if (statusEl) {
+        statusEl.textContent =
+          'Slide group ' + (currentPage + 1) + ' of ' + pageCount;
+      }
+    };
+
+    var renderDots = function () {
+      if (!dotsWrap) return;
+      dotsWrap.textContent = '';
+      for (var i = 0; i < pageCount; i += 1) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot';
+        dot.setAttribute('data-page', String(i));
+        dot.setAttribute('aria-label', 'Go to slide group ' + (i + 1));
+        dot.addEventListener('click', function (event) {
+          var idx = parseInt(event.currentTarget.getAttribute('data-page'), 10);
+          userInteracted();
+          goToPage(idx);
+        });
+        dotsWrap.appendChild(dot);
+      }
+    };
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        userInteracted();
+        goToPage(currentPage - 1);
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        userInteracted();
+        goToPage(currentPage + 1);
+      });
+    }
+
+    /* Keyboard: arrow/Home/End keys move the carousel while it has focus. */
+    carousel.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        userInteracted();
+        goToPage(currentPage + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        userInteracted();
+        goToPage(currentPage - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        userInteracted();
+        goToPage(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        userInteracted();
+        goToPage(pageCount - 1);
+      }
+    });
+
+    /* Pause auto-slide while hovering or when focus is inside. */
+    carousel.addEventListener('mouseenter', function () {
+      paused = true;
+    });
+    carousel.addEventListener('mouseleave', function () {
+      paused = false;
+    });
+    carousel.addEventListener('focusin', function () {
+      paused = true;
+    });
+    carousel.addEventListener('focusout', function () {
+      paused = false;
+    });
+
+    var rafPending = false;
+    track.addEventListener('scroll', function () {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(function () {
+        rafPending = false;
+        syncState();
+      });
+    });
+
+    /* Index of the first slide still (partly) in view. */
+    var firstVisibleIndex = function () {
+      for (var i = 0; i < slides.length; i += 1) {
+        if (
+          slides[i].offsetLeft + slides[i].offsetWidth >
+          track.scrollLeft + 2
+        ) {
+          return i;
+        }
+      }
+      return 0;
+    };
+
+    var rebuild = function () {
+      if (!slides.length) return;
+      if (!slides[0].getBoundingClientRect().width) return; /* not laid out yet */
+      var anchor = firstVisibleIndex();
+      calcPages();
+      renderDots();
+      var page = Math.min(
+        pageCount - 1,
+        Math.floor(anchor / perView())
+      );
+      track.scrollLeft = pageOffset(page);
+      syncState();
+    };
+
+    rebuild();
+    window.addEventListener('resize', rebuild);
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', rebuild);
+    }
+    window.requestAnimationFrame(rebuild);
+
+    /* Optional auto-slide - disabled when reduced motion is requested (AC-3). */
+    if (!reduceMotion) {
+      autoTimer = window.setInterval(function () {
+        if (paused) return;
+        var next = currentPage + 1 >= pageCount ? 0 : currentPage + 1;
+        goToPage(next);
+      }, 6000);
+    }
+  }
 })();
