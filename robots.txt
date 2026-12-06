@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Block nothing in this static site; the 404 page is intentionally excluded
+# from the sitemap below.
+
+Sitemap: https://example.com/sitemap.xml
