@@ -1,7 +1,7 @@
 <!-- ============================================================
      Canonical shared HEADER — DUPLICATE this fragment into each page <body>.
      Set aria-current="page" on the link matching the current page.
-     Keep in sync with index.html. (TASK-002 / REQ-063, REQ-067, REQ-113)
+     Keep in sync with index.html. (TASK-002/003 / REQ-063, REQ-064–067, REQ-113)
      ============================================================ -->
 <header class="bg-surface border-b border-border sticky top-0 z-40">
   <div
@@ -13,24 +13,158 @@
       aria-label="Wizi home"
     >
       <img
-        src="images/Logo.png"
+        src="images/logo.dark.png"
         alt="Wizi"
-        width="120"
-        height="36"
+        width="330"
+        height="100"
         class="h-9 w-auto"
       />
     </a>
 
-    <nav
-      aria-label="Primary"
-      class="hidden lg:flex items-center gap-6 text-sm font-medium"
-    >
-      <a href="index.html" class="nav-link" aria-current="page">Home</a>
-      <a href="about.html" class="nav-link">About</a>
-      <a href="services.html" class="nav-link">Services</a>
-      <a href="projects.html" class="nav-link">Projects</a>
-      <a href="testimonials.html" class="nav-link">Testimonials</a>
-      <a href="contact.html" class="nav-link">Contact</a>
+    <nav aria-label="Primary" class="hidden lg:flex text-sm font-medium">
+      <ul class="flex items-center gap-6">
+        <li>
+          <a href="index.html" class="nav-link" aria-current="page">Home</a>
+        </li>
+        <li><a href="about.html" class="nav-link">About</a></li>
+        <li class="relative" data-dropdown>
+          <div class="flex items-center gap-1">
+            <a href="services.html" class="nav-link">Services</a>
+            <button
+              type="button"
+              class="nav-caret"
+              aria-expanded="false"
+              aria-controls="services-menu"
+              aria-label="Toggle services submenu"
+              data-dropdown-toggle
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+          <ul id="services-menu" class="dropdown-menu" role="menu" hidden>
+            <li role="none">
+              <a role="menuitem" href="services.html" class="dropdown-link"
+                >All Services</a
+              >
+            </li>
+            <li role="none">
+              <a
+                role="menuitem"
+                href="services/web-development.html"
+                class="dropdown-link"
+                >Web Development</a
+              >
+            </li>
+            <li role="none">
+              <a
+                role="menuitem"
+                href="services/custom-software-development.html"
+                class="dropdown-link"
+                >Custom Software Development</a
+              >
+            </li>
+            <li role="none">
+              <a
+                role="menuitem"
+                href="services/mobile-app-development.html"
+                class="dropdown-link"
+                >Mobile App Development</a
+              >
+            </li>
+            <li role="none">
+              <a
+                role="menuitem"
+                href="services/cctv-security-solutions.html"
+                class="dropdown-link"
+                >CCTV &amp; Security Solutions</a
+              >
+            </li>
+            <li role="none">
+              <a
+                role="menuitem"
+                href="services/it-solutions.html"
+                class="dropdown-link"
+                >IT Solutions</a
+              >
+            </li>
+          </ul>
+        </li>
+        <li class="relative" data-dropdown>
+          <div class="flex items-center gap-1">
+            <a href="projects.html" class="nav-link">Projects</a>
+            <button
+              type="button"
+              class="nav-caret"
+              aria-expanded="false"
+              aria-controls="projects-menu"
+              aria-label="Toggle projects submenu"
+              data-dropdown-toggle
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+          <ul id="projects-menu" class="dropdown-menu" role="menu" hidden>
+            <li role="none">
+              <a role="menuitem" href="projects.html" class="dropdown-link"
+                >All Projects</a
+              >
+            </li>
+            <li role="none">
+              <a role="menuitem" href="projects.html" class="dropdown-link"
+                >Web Development</a
+              >
+            </li>
+            <li role="none">
+              <a role="menuitem" href="projects.html" class="dropdown-link"
+                >Custom Software Development</a
+              >
+            </li>
+            <li role="none">
+              <a role="menuitem" href="projects.html" class="dropdown-link"
+                >Mobile App Development</a
+              >
+            </li>
+            <li role="none">
+              <a role="menuitem" href="projects.html" class="dropdown-link"
+                >CCTV &amp; Security Solutions</a
+              >
+            </li>
+            <li role="none">
+              <a role="menuitem" href="projects.html" class="dropdown-link"
+                >IT Solutions</a
+              >
+            </li>
+          </ul>
+        </li>
+        <li><a href="testimonials.html" class="nav-link">Testimonials</a></li>
+        <li><a href="contact.html" class="nav-link">Contact</a></li>
+      </ul>
     </nav>
 
     <a
@@ -40,10 +174,11 @@
       Get a Quote
     </a>
 
-    <!-- Mobile menu toggle — interaction wired in TASK-003 -->
+    <!-- Mobile menu toggle (TASK-003) -->
     <button
       type="button"
       class="lg:hidden inline-flex items-center justify-center rounded-md p-2 text-ink hover:bg-cloud"
+      data-menu-toggle
       aria-controls="mobile-menu"
       aria-expanded="false"
       aria-label="Open menu"
@@ -65,5 +200,125 @@
         <line x1="3" y1="18" x2="21" y2="18" />
       </svg>
     </button>
+  </div>
+
+  <!-- Mobile drawer (TASK-003) -->
+  <div id="mobile-menu" class="mobile-drawer lg:hidden" data-drawer hidden>
+    <div
+      class="mobile-drawer-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mobile navigation"
+    >
+      <div class="flex items-center justify-between mb-6">
+        <a href="index.html" aria-label="Wizi home">
+          <img
+            src="images/logo.dark.png"
+            alt="Wizi"
+            width="330"
+            height="100"
+            class="h-9 w-auto"
+          />
+        </a>
+        <button
+          type="button"
+          class="mobile-close"
+          data-menu-close
+          aria-label="Close menu"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <nav aria-label="Mobile primary">
+        <ul class="mobile-nav">
+          <li>
+            <a href="index.html" class="mobile-nav-link" aria-current="page"
+              >Home</a
+            >
+          </li>
+          <li><a href="about.html" class="mobile-nav-link">About</a></li>
+          <li>
+            <details class="mobile-sub">
+              <summary class="mobile-nav-link mobile-sub-toggle">
+                Services
+              </summary>
+              <ul class="mobile-sub-list">
+                <li>
+                  <a href="services.html" class="mobile-sub-link"
+                    >All Services</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="services/web-development.html"
+                    class="mobile-sub-link"
+                    >Web Development</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="services/custom-software-development.html"
+                    class="mobile-sub-link"
+                    >Custom Software Development</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="services/mobile-app-development.html"
+                    class="mobile-sub-link"
+                    >Mobile App Development</a
+                  >
+                </li>
+                <li>
+                  <a
+                    href="services/cctv-security-solutions.html"
+                    class="mobile-sub-link"
+                    >CCTV &amp; Security Solutions</a
+                  >
+                </li>
+                <li>
+                  <a href="services/it-solutions.html" class="mobile-sub-link"
+                    >IT Solutions</a
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details class="mobile-sub">
+              <summary class="mobile-nav-link mobile-sub-toggle">
+                Projects
+              </summary>
+              <ul class="mobile-sub-list">
+                <li>
+                  <a href="projects.html" class="mobile-sub-link"
+                    >All Projects</a
+                  >
+                </li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <a href="testimonials.html" class="mobile-nav-link">Testimonials</a>
+          </li>
+          <li><a href="contact.html" class="mobile-nav-link">Contact</a></li>
+        </ul>
+      </nav>
+      <a href="contact.html" class="mobile-cta">Get a Quote</a>
+    </div>
   </div>
 </header>
