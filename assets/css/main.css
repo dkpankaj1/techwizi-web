@@ -249,7 +249,7 @@ h6 {
   font-weight: 500;
   text-decoration: none;
 }
-.mobile-nav-link[aria-current="page"] {
+.mobile-nav-link[aria-current='page'] {
   color: var(--color-primary-darker);
 }
 .mobile-sub-toggle {
@@ -260,12 +260,12 @@ h6 {
   display: none;
 }
 .mobile-sub-toggle::after {
-  content: "+";
+  content: '+';
   margin-left: auto;
   font-weight: 600;
 }
 .mobile-sub[open] .mobile-sub-toggle::after {
-  content: "\2212";
+  content: '\2212';
 }
 .mobile-sub-list {
   margin: 0;
@@ -333,7 +333,7 @@ body.drawer-open {
   color: var(--color-muted);
   text-decoration: none;
 }
-.bottom-nav-link[aria-current="page"] {
+.bottom-nav-link[aria-current='page'] {
   color: var(--color-primary-darker);
   font-weight: 600;
 }
