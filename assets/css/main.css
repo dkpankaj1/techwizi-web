@@ -280,6 +280,141 @@ h6 {
   }
 }
 
+/* ---------- Bottom-sheet submenus (TASK-031) ----------
+   REQ-120/121: bottom-nav items with children open a sheet that slides up from the
+   bottom edge, above the bottom navigation. REQ-127 layering:
+   header z-40 < sheet z-45 < bottom nav z-50 (chat panel will sit above at z-70).
+   The nav stays above the backdrop so another submenu can be chosen while open. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+}
+.sheet[hidden] {
+  display: none;
+}
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+}
+.sheet-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  max-height: 70vh;
+  background: var(--color-surface);
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.18);
+  animation: sheet-in 220ms ease-out;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.sheet-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  width: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.sheet-close:hover,
+.sheet-close:focus-visible {
+  background: var(--color-cloud);
+  color: var(--color-primary-darker);
+}
+.sheet-list {
+  margin: 0;
+  padding: 0.5rem 0 1rem;
+  list-style: none;
+  overflow-y: auto;
+}
+.sheet-link {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.sheet-link:hover,
+.sheet-link:focus-visible {
+  background: var(--color-cloud);
+  color: var(--color-primary-darker);
+}
+body.sheet-open {
+  overflow: hidden;
+}
+
+/* Expandable bottom-nav item indicator (REQ-120) */
+.bottom-nav-link[data-sheet-trigger] {
+  position: relative;
+}
+.bottom-nav-link[data-sheet-trigger]::after {
+  content: '';
+  position: absolute;
+  top: 0.55rem;
+  left: calc(50% + 0.7rem);
+  width: 0.4rem;
+  height: 0.4rem;
+  border-top: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.75;
+}
+.bottom-nav-link[data-sheet-trigger][aria-expanded='true']::after {
+  transform: rotate(225deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel {
+    animation: none;
+  }
+}
+
+/* Screen-reader-only live region (REQ-130) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ==========================================================
    Base UI Components (TASK-004) — REQ-114, REQ-115
    Reusable, token-driven components. Base font ≥16px (REQ-101).

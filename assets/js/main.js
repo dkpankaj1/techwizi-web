@@ -101,6 +101,204 @@
     if (!e.target.closest('[data-dropdown]')) closeAllDropdowns(null);
   });
 
+  /* ---------------- Bottom-sheet submenus (TASK-031, REQ-120/121/127/130) ----------------
+     Progressive enhancement: the bottom-nav items stay real links, so with JS disabled
+     they simply navigate (EC-21). With JS they are upgraded to dialog triggers that open
+     a single bottom sheet whose links are cloned from the desktop dropdown menus, keeping
+     one source of truth for nav content (ADR-008). Only one overlay can be open (REQ-127). */
+  var bottomNav = document.querySelector(
+    'nav[aria-label="Mobile bottom navigation"]'
+  );
+  var sheetSources = {
+    services: { menu: '#services-menu', title: 'Services' },
+    projects: { menu: '#projects-menu', title: 'Projects' }
+  };
+  var sheetTriggers = [];
+
+  if (bottomNav) {
+    Array.prototype.forEach.call(
+      bottomNav.querySelectorAll('a[href]'),
+      function (el) {
+        var href = el.getAttribute('href') || '';
+        var key = /services\.html$/.test(href)
+          ? 'services'
+          : /projects\.html$/.test(href)
+            ? 'projects'
+            : null;
+        if (key) sheetTriggers.push({ el: el, key: key });
+      }
+    );
+  }
+
+  var sheetEl = null;
+  var sheetPanel = null;
+  var sheetTitle = null;
+  var sheetList = null;
+  var sheetStatus = null;
+  var sheetKey = null;
+  var sheetTrigger = null;
+
+  function buildSheet() {
+    if (sheetEl) return;
+    sheetEl = document.createElement('div');
+    sheetEl.className = 'sheet';
+    sheetEl.id = 'bottom-sheet';
+    sheetEl.hidden = true;
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'sheet-backdrop';
+    backdrop.setAttribute('data-sheet-close', '');
+
+    sheetPanel = document.createElement('div');
+    sheetPanel.className = 'sheet-panel';
+    sheetPanel.setAttribute('role', 'dialog');
+    sheetPanel.setAttribute('aria-modal', 'true');
+    sheetPanel.setAttribute('aria-labelledby', 'bottom-sheet-title');
+    sheetPanel.setAttribute('tabindex', '-1');
+
+    var head = document.createElement('div');
+    head.className = 'sheet-head';
+
+    sheetTitle = document.createElement('h2');
+    sheetTitle.className = 'sheet-title';
+    sheetTitle.id = 'bottom-sheet-title';
+    sheetTitle.textContent = 'Menu';
+
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'sheet-close';
+    close.setAttribute('data-sheet-close', '');
+    close.setAttribute('aria-label', 'Close menu');
+    close.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+    head.appendChild(sheetTitle);
+    head.appendChild(close);
+
+    sheetList = document.createElement('ul');
+    sheetList.className = 'sheet-list';
+
+    sheetStatus = document.createElement('p');
+    sheetStatus.className = 'sr-only';
+    sheetStatus.setAttribute('role', 'status');
+
+    sheetPanel.appendChild(head);
+    sheetPanel.appendChild(sheetList);
+    sheetPanel.appendChild(sheetStatus);
+    sheetEl.appendChild(backdrop);
+    sheetEl.appendChild(sheetPanel);
+    document.body.appendChild(sheetEl);
+
+    sheetEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-sheet-close]')) closeSheet();
+    });
+  }
+
+  function populateSheet(key) {
+    var def = sheetSources[key];
+    if (!def) return;
+    var source = document.querySelector(def.menu);
+    sheetList.textContent = '';
+    sheetTitle.textContent = def.title;
+    if (!source) return;
+    Array.prototype.forEach.call(
+      source.querySelectorAll('a[href]'),
+      function (a) {
+        var li = document.createElement('li');
+        var link = document.createElement('a');
+        link.className = 'sheet-link';
+        link.setAttribute('href', a.getAttribute('href'));
+        link.textContent = (a.textContent || '').trim();
+        li.appendChild(link);
+        sheetList.appendChild(li);
+      }
+    );
+  }
+
+  function openSheet(key, trigger) {
+    buildSheet();
+    populateSheet(key);
+    sheetKey = key;
+    sheetTrigger = trigger;
+    sheetEl.hidden = false;
+    document.body.classList.add('sheet-open');
+    Array.prototype.forEach.call(sheetTriggers, function (t) {
+      t.el.setAttribute('aria-expanded', t.key === key ? 'true' : 'false');
+    });
+    var focusables = getFocusable(sheetPanel);
+    if (focusables.length) focusables[0].focus();
+    else sheetPanel.focus();
+    document.addEventListener('keydown', onSheetKeydown);
+    sheetStatus.textContent = sheetTitle.textContent + ' menu opened';
+  }
+
+  function closeSheet() {
+    if (!sheetEl || sheetEl.hidden) return;
+    sheetEl.hidden = true;
+    document.body.classList.remove('sheet-open');
+    Array.prototype.forEach.call(sheetTriggers, function (t) {
+      t.el.setAttribute('aria-expanded', 'false');
+    });
+    document.removeEventListener('keydown', onSheetKeydown);
+    if (sheetTrigger && typeof sheetTrigger.focus === 'function') {
+      sheetTrigger.focus();
+    }
+    if (sheetStatus) sheetStatus.textContent = 'Menu closed';
+    sheetKey = null;
+  }
+
+  function onSheetKeydown(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSheet();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    var f = getFocusable(sheetPanel);
+    if (!f.length) return;
+    var first = f[0];
+    var last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  if (sheetTriggers.length) {
+    Array.prototype.forEach.call(sheetTriggers, function (t) {
+      t.el.setAttribute('role', 'button');
+      t.el.setAttribute('aria-haspopup', 'dialog');
+      t.el.setAttribute('aria-controls', 'bottom-sheet');
+      t.el.setAttribute('aria-expanded', 'false');
+      t.el.setAttribute('data-sheet-trigger', t.key);
+      t.el.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!sheetEl || sheetEl.hidden || sheetKey !== t.key) {
+          openSheet(t.key, t.el);
+        } else {
+          closeSheet();
+        }
+      });
+      t.el.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          t.el.click();
+        }
+      });
+    });
+
+    /* Exit the mobile layout while a sheet is open (EC-18). */
+    var btmMq = window.matchMedia('(min-width: 1024px)');
+    var onBtmMq = function (e) {
+      if (e.matches) closeSheet();
+    };
+    if (btmMq.addEventListener) btmMq.addEventListener('change', onBtmMq);
+    else if (btmMq.addListener) btmMq.addListener(onBtmMq);
+  }
+
   /* ---------------- Animated stat counters (TASK-007, REQ-006) ---------------- */
   var counters = document.querySelectorAll('[data-count]');
   if (counters.length) {
