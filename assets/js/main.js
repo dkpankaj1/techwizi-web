@@ -116,9 +116,9 @@
       title: 'More',
       items: [
         { href: 'about.html', label: 'About' },
-        { href: 'testimonials.html', label: 'Testimonials' }
-      ]
-    }
+        { href: 'testimonials.html', label: 'Testimonials' },
+      ],
+    },
   };
   var sheetTriggers = [];
 
@@ -213,10 +213,11 @@
     if (def.items) {
       /* Explicit children (More): keep the trigger's relative prefix so nested
          pages resolve correctly (TASK-032, REQ-121). */
-      var base = (trigger && trigger.getAttribute('href') ? trigger.getAttribute('href') : '').replace(
-        /about\.html$/,
-        ''
-      );
+      var base = (
+        trigger && trigger.getAttribute('href')
+          ? trigger.getAttribute('href')
+          : ''
+      ).replace(/about\.html$/, '');
       def.items.forEach(function (item) {
         var li = document.createElement('li');
         var link = document.createElement('a');
@@ -254,7 +255,7 @@
     { key: 'services', test: /(^|\/)services(\.html$|\/)/ },
     { key: 'projects', test: /(^|\/)projects(\.html$|\/)/ },
     { key: 'more', test: /(^|\/)(about|testimonials)\.html$/ },
-    { key: 'contact', test: /(^|\/)contact\.html$/ }
+    { key: 'contact', test: /(^|\/)contact\.html$/ },
   ];
 
   function currentNavKey() {
@@ -306,6 +307,7 @@
 
   function openSheet(key, trigger) {
     buildSheet();
+    closeChat();
     populateSheet(key, trigger);
     sheetKey = key;
     sheetTrigger = trigger;
@@ -390,6 +392,154 @@
     if (btmMq.addEventListener) btmMq.addEventListener('change', onBtmMq);
     else if (btmMq.addListener) btmMq.addListener(onBtmMq);
   }
+
+  /* ---------------- Floating chat widget — launcher + panel shell (TASK-033 / MOD-011) -------------
+     REQ-123/124/127/129/130. Built entirely in JS so that (a) no markup is duplicated
+     across the 17 pages and (b) with JS disabled no launcher or dead control is rendered
+     (EC-21). The panel body is left empty on purpose: TASK-034 adds the scripted greeting,
+     disclosure and quick actions. Only one overlay may be open (REQ-127). */
+  var chatEl = null;
+  var chatPanel = null;
+  var chatLauncher = null;
+  var chatBody = null;
+  var chatStatus = null;
+  var chatOpen = false;
+  var chatReturnFocus = null;
+
+  var chatIcon =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-3.4-.6L3.5 21l1.7-4.5A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.4 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>';
+  var chatCloseIcon =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+  function buildChat() {
+    if (chatEl) return;
+
+    chatLauncher = document.createElement('button');
+    chatLauncher.type = 'button';
+    chatLauncher.className = 'chat-launcher';
+    chatLauncher.id = 'chat-launcher';
+    chatLauncher.setAttribute('aria-label', 'Chat with us');
+    chatLauncher.setAttribute('aria-haspopup', 'dialog');
+    chatLauncher.setAttribute('aria-controls', 'chat-panel');
+    chatLauncher.setAttribute('aria-expanded', 'false');
+    chatLauncher.innerHTML = chatIcon;
+
+    chatEl = document.createElement('div');
+    chatEl.className = 'chat-widget';
+    chatEl.id = 'chat-widget';
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'chat-backdrop';
+    backdrop.setAttribute('data-chat-close', '');
+
+    chatPanel = document.createElement('div');
+    chatPanel.className = 'chat-panel';
+    chatPanel.id = 'chat-panel';
+    chatPanel.setAttribute('role', 'dialog');
+    chatPanel.setAttribute('aria-modal', 'true');
+    chatPanel.setAttribute('aria-labelledby', 'chat-title');
+    chatPanel.setAttribute('tabindex', '-1');
+
+    var head = document.createElement('div');
+    head.className = 'chat-head';
+
+    var headText = document.createElement('div');
+    var title = document.createElement('h2');
+    title.className = 'chat-title';
+    title.id = 'chat-title';
+    title.textContent = 'Chat with Wizi';
+    var sub = document.createElement('p');
+    sub.className = 'chat-sub';
+    sub.textContent = 'We reply to enquiries within one business day.';
+    headText.appendChild(title);
+    headText.appendChild(sub);
+
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'chat-close';
+    close.setAttribute('data-chat-close', '');
+    close.setAttribute('aria-label', 'Close chat');
+    close.innerHTML = chatCloseIcon;
+
+    head.appendChild(headText);
+    head.appendChild(close);
+
+    chatBody = document.createElement('div');
+    chatBody.className = 'chat-body';
+    chatBody.setAttribute('data-chat-body', '');
+    chatBody.setAttribute('aria-live', 'polite');
+
+    chatStatus = document.createElement('p');
+    chatStatus.className = 'sr-only';
+    chatStatus.setAttribute('role', 'status');
+
+    chatPanel.appendChild(head);
+    chatPanel.appendChild(chatBody);
+    chatPanel.appendChild(chatStatus);
+    chatEl.appendChild(backdrop);
+    chatEl.appendChild(chatPanel);
+    chatEl.hidden = true;
+
+    document.body.appendChild(chatLauncher);
+    document.body.appendChild(chatEl);
+
+    chatLauncher.addEventListener('click', function () {
+      if (chatOpen) closeChat();
+      else openChat();
+    });
+    chatEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-chat-close]')) closeChat();
+    });
+  }
+
+  function openChat() {
+    buildChat();
+    closeSheet();
+    chatReturnFocus = document.activeElement;
+    chatEl.hidden = false;
+    chatOpen = true;
+    document.body.classList.add('chat-open');
+    chatLauncher.setAttribute('aria-expanded', 'true');
+    var focusables = getFocusable(chatPanel);
+    if (focusables.length) focusables[0].focus();
+    else chatPanel.focus();
+    document.addEventListener('keydown', onChatKeydown);
+    chatStatus.textContent = 'Chat opened';
+  }
+
+  function closeChat() {
+    if (!chatEl || !chatOpen) return;
+    chatEl.hidden = true;
+    chatOpen = false;
+    document.body.classList.remove('chat-open');
+    chatLauncher.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('keydown', onChatKeydown);
+    var target = chatReturnFocus || chatLauncher;
+    if (target && typeof target.focus === 'function') target.focus();
+    chatStatus.textContent = 'Chat closed';
+  }
+
+  function onChatKeydown(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeChat();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    var f = getFocusable(chatPanel);
+    if (!f.length) return;
+    var first = f[0];
+    var last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  buildChat();
 
   /* ---------------- Animated stat counters (TASK-007, REQ-006) ---------------- */
   var counters = document.querySelectorAll('[data-count]');
