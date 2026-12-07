@@ -11,7 +11,7 @@
  *  - Cross-origin (fonts, Tailwind CDN): runtime cache only, never blocking.
  */
 
-var CACHE_NAME = 'wizi-static-v5';
+var CACHE_NAME = 'wizi-static-v6';
 
 var PRECACHE = [
   './',
@@ -44,6 +44,7 @@ var PRECACHE = [
   './images/icons/apple-touch-icon.png',
   './images/icons/favicon-16x16.png',
   './images/icons/favicon-32x32.png',
+  './images/icons/favicon-96x96.png',
   './favicon.ico',
 ];
 
