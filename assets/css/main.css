@@ -591,20 +591,67 @@ body.sheet-open {
   color: var(--color-slate);
 }
 
-/* ---------- Chat file picker, non-transmitting (TASK-036 / REQ-133) ---------- */
-.chat-attach {
-  margin-top: 0.85rem;
+/* UI-only composer (TASK-040 / REQ-135, ADR-002) */
+.chat-composer {
+  flex: 0 0 auto;
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
 }
+.chat-composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.chat-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background: var(--color-cloud);
+  color: var(--color-slate);
+  font-size: 0.85rem;
+}
+.chat-field:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+.chat-send {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background: var(--color-cloud);
+  color: var(--color-slate);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: not-allowed;
+}
+.chat-send-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--color-slate);
+}
+
+/* ---------- Chat attach control (TASK-036 / REQ-133, moved into the composer in v1.6) ---------- */
 .chat-attach-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   min-height: 2.75rem;
-  padding: 0.55rem 1rem;
+  padding: 0 0.6rem;
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-cloud);
   color: var(--color-ink);
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -612,7 +659,7 @@ body.sheet-open {
   background: var(--color-surface);
   color: var(--color-primary-darker);
 }
-.chat-attach:focus-within .chat-attach-btn {
+.chat-composer-bar:focus-within .chat-attach-btn {
   outline: 3px solid var(--color-primary-dark);
   outline-offset: 2px;
 }

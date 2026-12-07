@@ -685,8 +685,111 @@
     chatStrip.hidden = false;
   }
 
-  /* UI-only composer (TASK-040 / REQ-135) - authored in the next commit. */
-  function renderChatComposer() {}
+  /* UI-only composer (TASK-040 / REQ-135, ADR-002): the message field and the send
+     control are disabled and explain themselves. The non-transmitting attach control
+     (REQ-133) sits in the bar. No request, no storage, no draft retention - the
+     phase-2 messaging API is what makes this live. */
+  function renderChatComposer() {
+    if (!chatComposer || chatComposer.getAttribute('data-chat-rendered')) return;
+    chatComposer.setAttribute('data-chat-rendered', 'true');
+
+    var chip = document.createElement('div');
+    chip.className = 'chat-attach-chip';
+    chip.hidden = true;
+    chip.setAttribute('data-chat-file-chip', '');
+
+    var chipName = document.createElement('span');
+    chipName.className = 'chat-attach-name';
+    chipName.setAttribute('data-chat-file-name', '');
+
+    var chipClear = document.createElement('button');
+    chipClear.type = 'button';
+    chipClear.className = 'chat-attach-clear';
+    chipClear.setAttribute('data-chat-file-clear', '');
+    chipClear.setAttribute('aria-label', 'Remove selected file');
+    chipClear.textContent = '\u00d7';
+
+    chip.appendChild(chipName);
+    chip.appendChild(chipClear);
+
+    var note = document.createElement('p');
+    note.className = 'chat-send-note';
+    note.id = 'chat-send-note';
+    note.textContent =
+      'Sending is not available in this version - email or call us instead.';
+
+    var bar = document.createElement('div');
+    bar.className = 'chat-composer-bar';
+
+    var attachLabel = document.createElement('label');
+    attachLabel.className = 'chat-attach-btn';
+    attachLabel.setAttribute('for', 'chat-file');
+    attachLabel.textContent = 'Attach';
+
+    var attachInput = document.createElement('input');
+    attachInput.type = 'file';
+    attachInput.id = 'chat-file';
+    attachInput.className = 'chat-file';
+    attachInput.setAttribute('data-chat-file', '');
+    attachInput.setAttribute('aria-describedby', 'chat-file-note');
+
+    var field = document.createElement('input');
+    field.type = 'text';
+    field.className = 'chat-field';
+    field.id = 'chat-field';
+    field.disabled = true;
+    field.placeholder = 'Message';
+    field.setAttribute('aria-label', 'Message (not available in this version)');
+    field.setAttribute('aria-describedby', 'chat-send-note');
+
+    var send = document.createElement('button');
+    send.type = 'button';
+    send.className = 'chat-send';
+    send.disabled = true;
+    send.setAttribute('aria-label', 'Send message (not available in this version)');
+    send.textContent = 'Send';
+
+    var fileNote = document.createElement('p');
+    fileNote.className = 'chat-attach-note';
+    fileNote.id = 'chat-file-note';
+    fileNote.textContent =
+      'Files are not uploaded or stored in this version. Attach the file to your email or enquiry instead.';
+
+    bar.appendChild(attachLabel);
+    bar.appendChild(attachInput);
+    bar.appendChild(field);
+    bar.appendChild(send);
+
+    chatComposer.appendChild(chip);
+    chatComposer.appendChild(bar);
+    chatComposer.appendChild(note);
+    chatComposer.appendChild(fileNote);
+    chatComposer.hidden = false;
+
+    attachInput.addEventListener('change', function () {
+      var file = attachInput.files && attachInput.files[0];
+      if (!file) {
+        chip.hidden = true;
+        chipName.textContent = '';
+        return;
+      }
+      var kb = Math.max(1, Math.round(file.size / 1024));
+      chipName.textContent = file.name + ' \u00b7 ' + kb + ' KB';
+      chip.hidden = false;
+      if (chatStatus) {
+        chatStatus.textContent =
+          'File selected: ' + file.name + '. It is not uploaded.';
+      }
+    });
+
+    chipClear.addEventListener('click', function () {
+      attachInput.value = '';
+      chipName.textContent = '';
+      chip.hidden = true;
+      attachInput.focus();
+      if (chatStatus) chatStatus.textContent = 'File removed.';
+    });
+  }
 
   function openChat() {
     buildChat();
@@ -711,11 +814,12 @@
     if (!chatEl || !chatOpen) return;
     chatEl.hidden = true;
     chatOpen = false;
-    /* Reset the picker so a chosen file is not retained across opens (EC-27). */
-    if (chatBody) {
-      var picker = chatBody.querySelector('[data-chat-file]');
-      var chip = chatBody.querySelector('[data-chat-file-chip]');
-      var chipName = chatBody.querySelector('[data-chat-file-name]');
+    /* Reset the picker so a chosen file is not retained across opens (EC-27/EC-38).
+       The picker now lives in the composer, so search the whole panel. */
+    if (chatPanel) {
+      var picker = chatPanel.querySelector('[data-chat-file]');
+      var chip = chatPanel.querySelector('[data-chat-file-chip]');
+      var chipName = chatPanel.querySelector('[data-chat-file-name]');
       if (picker) picker.value = '';
       if (chip) chip.hidden = true;
       if (chipName) chipName.textContent = '';
