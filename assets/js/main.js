@@ -522,19 +522,25 @@
       'Live chat is not available in this version of the site, so no agent is reading messages here. Choose an option below and your request goes straight to the team.';
 
     var actions = [
-      { label: 'Send an enquiry', href: chatEnquiryHref(), primary: true }
+      { label: 'Send an enquiry', href: chatEnquiryHref(), primary: true },
     ];
     if (cfg.email && cfg.email.href) {
-      actions.push({ label: 'Email ' + cfg.email.display, href: cfg.email.href });
+      actions.push({
+        label: 'Email ' + cfg.email.display,
+        href: cfg.email.href,
+      });
     }
     if (cfg.phone && cfg.phone.href) {
-      actions.push({ label: 'Call ' + cfg.phone.display, href: cfg.phone.href });
+      actions.push({
+        label: 'Call ' + cfg.phone.display,
+        href: cfg.phone.href,
+      });
     }
     if (cfg.whatsapp) {
       actions.push({
         label: 'Message us on WhatsApp',
         href: cfg.whatsapp,
-        external: true
+        external: true,
       });
     }
 
@@ -543,7 +549,8 @@
     actions.forEach(function (item) {
       var li = document.createElement('li');
       var a = document.createElement('a');
-      a.className = 'chat-action' + (item.primary ? ' chat-action--primary' : '');
+      a.className =
+        'chat-action' + (item.primary ? ' chat-action--primary' : '');
       a.setAttribute('href', item.href);
       a.textContent = item.label;
       if (item.external) {
