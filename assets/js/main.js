@@ -434,11 +434,11 @@
       who: 'team',
       text: 'Send the enquiry form or call us. We reply within one business day.',
     },
-      { who: 'visitor', text: 'Do you work with small businesses too?' },
-      {
-        who: 'team',
-        text: 'Yes. We work with single-site shops as well as multi-branch teams.',
-      },
+    { who: 'visitor', text: 'Do you work with small businesses too?' },
+    {
+      who: 'team',
+      text: 'Yes. We work with single-site shops as well as multi-branch teams.',
+    },
   ];
 
   function buildChat() {

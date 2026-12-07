@@ -548,11 +548,29 @@ body.sheet-open {
 .chat-demo-summary {
   display: flex;
   align-items: center;
+  gap: 0.6rem;
   min-height: 2.75rem;
   padding: 0.7rem 0.9rem;
   font-weight: 600;
   color: var(--color-ink);
   cursor: pointer;
+}
+/* Explicit expand indicator (BUG-010). `display: flex` suppresses the native
+   `::marker`, so the affordance is drawn here; rotates when expanded. This is
+   the chat demo control only - REQ-120's chevron removal covers the bottom nav. */
+.chat-demo-summary::after {
+  content: '';
+  flex: 0 0 auto;
+  margin-left: auto;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease-in-out;
+}
+.chat-demo[open] .chat-demo-summary::after {
+  transform: scaleY(-1) rotate(45deg);
 }
 .chat-demo-summary:hover,
 .chat-demo-summary:focus-visible {
@@ -647,7 +665,7 @@ body.sheet-open {
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.5rem;
-  padding: 0.35rem 0.35rem 0.35rem 0.6rem;
+  padding: 0.2rem 0.2rem 0.2rem 0.6rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-cloud);
@@ -660,17 +678,20 @@ body.sheet-open {
 .chat-attach-name {
   overflow-wrap: anywhere;
 }
+/* 44x44px target (REQ-073 / BUG-011): the visible circle stays compact because
+   the glyph is small, but the interactive box meets the project-wide minimum. */
 .chat-attach-clear {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  height: 2rem;
-  width: 2rem;
+  height: 2.75rem;
+  width: 2.75rem;
   border: 1px solid var(--color-border);
   border-radius: 9999px;
   background: var(--color-surface);
   color: var(--color-ink);
+  font-size: 1.1rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -710,6 +731,9 @@ body.chat-open {
 @media (prefers-reduced-motion: reduce) {
   .chat-panel {
     animation: none;
+  }
+  .chat-demo-summary::after {
+    transition: none;
   }
 }
 
