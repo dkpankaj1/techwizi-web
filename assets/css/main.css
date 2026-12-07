@@ -477,6 +477,65 @@ body.sheet-open {
   overflow-y: auto;
   padding: 1rem 1.25rem;
 }
+.chat-msg {
+  max-width: 22rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem 0.75rem 0.75rem 0.25rem;
+  background: var(--color-cloud);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+}
+.chat-msg p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.chat-notice {
+  margin: 0.85rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-slate);
+}
+.chat-actions {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.5rem;
+}
+.chat-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.chat-action:hover,
+.chat-action:focus-visible {
+  background: var(--color-cloud);
+  color: var(--color-primary-darker);
+}
+.chat-action--primary {
+  border-color: transparent;
+  background: var(--color-primary);
+}
+.chat-action--primary:hover,
+.chat-action--primary:focus-visible {
+  background: var(--color-primary-dark);
+  color: var(--color-ink);
+}
+.chat-hours {
+  margin: 0.85rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
 body.chat-open {
   overflow: hidden;
 }
