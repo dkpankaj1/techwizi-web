@@ -602,6 +602,21 @@ body.drawer-open {
   border: 1px solid var(--color-border);
 }
 
+/* ---------- Footer text colours (TASK-018, REQ-097) ----------
+ * The inline Tailwind config defines a custom `slate` colour, which replaces
+ * Tailwind's default slate scale. Utilities such as `text-slate-300` /
+ * `text-slate-400` therefore do not resolve and text would inherit ink on the
+ * dark footer (1:1 contrast). These rules restore the intended colours:
+ * slate-300 on ink is 11.0:1, slate-400 on ink is 6.6:1 (both AA).
+ */
+footer {
+  color: #cbd5e1;
+}
+footer address,
+footer .text-slate-400 {
+  color: #94a3b8;
+}
+
 /* ---------- Testimonial carousel (TASK-013, REQ-049) ---------- */
 .carousel {
   position: relative;
@@ -687,7 +702,9 @@ body.drawer-open {
 .rating {
   display: flex;
   gap: 2px;
-  color: #f59e0b;
+  /* amber-700: 5.9:1 on white, restoring WCAG AA for the star rating glyphs
+     (amber-500 was 2.2:1 — REQ-097) */
+  color: #b45309;
   font-size: 0.875rem;
   line-height: 1;
 }
