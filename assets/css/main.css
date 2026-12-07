@@ -201,27 +201,13 @@ h6 {
   color: var(--color-ink);
 }
 
-/* ---------- Mobile drawer (TASK-003) ---------- */
-.mobile-drawer {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: rgba(15, 23, 42, 0.5);
+/* ---------- Mobile header (TASK-030) — centred logo + call action ----------
+   REQ-118: the logo is optically centred at < lg; REQ-131: right-side tel: action.
+   The hamburger / side drawer styles were removed with the drawer (REQ-119). */
+.header-bar {
+  position: relative;
 }
-.mobile-drawer[hidden] {
-  display: none;
-}
-.mobile-drawer-panel {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 100%;
-  max-width: 22rem;
-  padding: 1.25rem;
-  overflow-y: auto;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-md);
-}
-.mobile-close {
+.mobile-call {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -231,76 +217,22 @@ h6 {
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-ink);
-  cursor: pointer;
-}
-.mobile-nav {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.mobile-nav > li {
-  border-bottom: 1px solid var(--color-border);
-}
-.mobile-nav-link {
-  display: flex;
-  align-items: center;
-  min-height: 3rem;
-  padding: 0.75rem 0.25rem;
-  color: var(--color-ink);
-  font-weight: 500;
   text-decoration: none;
 }
-.mobile-nav-link[aria-current='page'] {
+.mobile-call:hover,
+.mobile-call:focus-visible {
+  background: var(--color-cloud);
   color: var(--color-primary-darker);
 }
-.mobile-sub-toggle {
-  cursor: pointer;
-  list-style: none;
-}
-.mobile-sub-toggle::-webkit-details-marker {
-  display: none;
-}
-.mobile-sub-toggle::after {
-  content: '+';
-  margin-left: auto;
-  font-weight: 600;
-}
-.mobile-sub[open] .mobile-sub-toggle::after {
-  content: '\2212';
-}
-.mobile-sub-list {
-  margin: 0;
-  padding: 0 0 0.5rem 0.75rem;
-  list-style: none;
-}
-.mobile-sub-link {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.5rem;
-  font-size: 0.9rem;
-  color: var(--color-slate);
-  text-decoration: none;
-}
-.mobile-sub-link:hover {
-  color: var(--color-primary-darker);
-}
-.mobile-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 3rem;
-  margin-top: 1.5rem;
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-body.drawer-open {
-  overflow: hidden;
+@media (max-width: 1023.98px) {
+  /* Absolute centring keeps the logo optically centred regardless of the
+     call action's width on the right (REQ-118 / EC-17). */
+  .header-bar .header-brand {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* ---------- Mobile bottom navigation (TASK-003) ---------- */
