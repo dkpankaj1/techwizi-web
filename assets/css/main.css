@@ -702,7 +702,9 @@ footer .text-slate-400 {
 .rating {
   display: flex;
   gap: 2px;
-  color: #f59e0b;
+  /* amber-700: 5.9:1 on white, restoring WCAG AA for the star rating glyphs
+     (amber-500 was 2.2:1 — REQ-097) */
+  color: #b45309;
   font-size: 0.875rem;
   line-height: 1;
 }
