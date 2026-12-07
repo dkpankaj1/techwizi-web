@@ -1,4 +1,4 @@
-# Technical Decisions (ADRs) — Wizi Static Portfolio
+# Technical Decisions (ADRs) — TechWizi Static Portfolio
 
 | Field       | Value                                                            |
 | ----------- | ---------------------------------------------------------------- |

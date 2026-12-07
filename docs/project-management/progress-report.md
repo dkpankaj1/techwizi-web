@@ -1,4 +1,4 @@
-# Progress Report — Wizi Static Business Portfolio
+# Progress Report — TechWizi Static Business Portfolio
 
 | Field           | Value                                                                          |
 | --------------- | ------------------------------------------------------------------------------ |

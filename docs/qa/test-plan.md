@@ -1,4 +1,4 @@
-# Test Plan — Wizi Static Business Portfolio
+# Test Plan — TechWizi Static Business Portfolio
 
 | Field        | Value                                                         |
 | ------------ | ------------------------------------------------------------- |

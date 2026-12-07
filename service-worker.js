@@ -1,5 +1,5 @@
 /**
- * Wizi — service-worker.js (PWA offline support)
+ * TechWizi — service-worker.js (PWA offline support)
  *
  * Stands on its own: no build toolchain, no bundler (ADR-003). URLs are
  * relative to this file so the site keeps working when deployed at the

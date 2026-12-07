@@ -1,4 +1,4 @@
-# Roadmap — Wizi Static Business Portfolio
+# Roadmap — TechWizi Static Business Portfolio
 
 | Field         | Value                                                             |
 | ------------- | ----------------------------------------------------------------- |

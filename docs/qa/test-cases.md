@@ -1,4 +1,4 @@
-# Test Cases — Wizi Static Business Portfolio
+# Test Cases — TechWizi Static Business Portfolio
 
 | Field       | Value     |
 | ----------- | --------- |

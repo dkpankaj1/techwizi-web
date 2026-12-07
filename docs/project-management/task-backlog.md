@@ -1,4 +1,4 @@
-﻿# Task Backlog — Wizi Static Business Portfolio
+﻿# Task Backlog — TechWizi Static Business Portfolio
 
 | Field          | Value                                                                    |
 | -------------- | ------------------------------------------------------------------------ |
@@ -840,10 +840,10 @@
 | Status         | Completed                                              |
 | QA Decision    | PASS WITH OBSERVATIONS (round 3, 2026-12-07)           |
 
-**Description:** Restructure the panel body from the v1.5 stacked layout (notice + quick-action list + collapsed demo + picker) into the messenger composition: a **persistent header** with an initials avatar ("W"), the sender name **"Wizi Team"**, and the **non-collapsible** label "Example conversation - not live chat", followed by slots for the thread, the contact strip and the composer. The greeting bubble and the "no agent is reading" notice move into the thread header area so the disclosure is never scrolled away.
-**Implementation Checklist:** [ ] header built with avatar, "Wizi Team" and the demo label [ ] label rendered as a sticky/fixed part of the panel header (not inside the scroll container) [ ] greeting becomes the first thread bubble [ ] old standalone notice block and the three-button quick-action list removed [ ] `aria-describedby`/live-region wiring kept for the demo label [ ] `?v=` cache-bust bumped
+**Description:** Restructure the panel body from the v1.5 stacked layout (notice + quick-action list + collapsed demo + picker) into the messenger composition: a **persistent header** with an initials avatar ("W"), the sender name **"TechWizi Team"**, and the **non-collapsible** label "Example conversation - not live chat", followed by slots for the thread, the contact strip and the composer. The greeting bubble and the "no agent is reading" notice move into the thread header area so the disclosure is never scrolled away.
+**Implementation Checklist:** [ ] header built with avatar, "TechWizi Team" and the demo label [ ] label rendered as a sticky/fixed part of the panel header (not inside the scroll container) [ ] greeting becomes the first thread bubble [ ] old standalone notice block and the three-button quick-action list removed [ ] `aria-describedby`/live-region wiring kept for the demo label [ ] `?v=` cache-bust bumped
 **Testing Checklist:** [ ] header renders at 320/375/768/1440 with no clipping [ ] label still visible after scrolling the thread to the oldest message [ ] label announced once on open, not on every scroll [ ] panel still `role="dialog"` + `aria-modal` with focus trap, ESC and focus restore [ ] no presence indicators ("online"/"typing") anywhere [ ] no WhatsApp/Messenger marks in markup or CSS [ ] JS disabled: nothing renders (EC-29 unchanged)
-**Acceptance Criteria:** [ ] AC-1: Given the chat panel is open, when the visitor scrolls the thread, then the "Example conversation - not live chat" label remains visible. [ ] AC-2: Given the panel header, then it shows an initials avatar and "Wizi Team" and contains no "online"/"typing"/"last seen" text. [ ] AC-3: Given the panel is closed and reopened, then focus returns to the launcher and the label is announced again. [ ] AC-4: Given any breakpoint 320-1440, then the header does not clip or overflow.
+**Acceptance Criteria:** [ ] AC-1: Given the chat panel is open, when the visitor scrolls the thread, then the "Example conversation - not live chat" label remains visible. [ ] AC-2: Given the panel header, then it shows an initials avatar and "TechWizi Team" and contains no "online"/"typing"/"last seen" text. [ ] AC-3: Given the panel is closed and reopened, then focus returns to the launcher and the label is announced again. [ ] AC-4: Given any breakpoint 320-1440, then the header does not clip or overflow.
 **Evidence and Notes:** REQ-134/126 as amended in v1.6; ADR-002 records the UI-only decision and the generic-branding rule.
 
 ---
@@ -947,7 +947,7 @@
 
 **Implementation summary**
 
-- `buildChat()` now builds a messenger shell: `.chat-head` (initials avatar "W", `h2#chat-title` = "Wizi Team", non-collapsible `.chat-demo-label` = "Example conversation - not live chat", close button), `.chat-thread` (single scroll container, `role="group"`, `aria-label="Example conversation"`, `tabindex="0"`, **no** `aria-live`), `.chat-strip`, `.chat-composer`, and the `role="status"` live region.
+- `buildChat()` now builds a messenger shell: `.chat-head` (initials avatar "W", `h2#chat-title` = "TechWizi Team", non-collapsible `.chat-demo-label` = "Example conversation - not live chat", close button), `.chat-thread` (single scroll container, `role="group"`, `aria-label="Example conversation"`, `tabindex="0"`, **no** `aria-live`), `.chat-strip`, `.chat-composer`, and the `role="status"` live region.
 - The v1.5 blocks (notice, three quick-action buttons, collapsed `<details>` demo, standalone picker, hours) are removed; their content is re-presented as thread bubbles, the contact strip and the composer bar.
 - 10 demo messages carry static illustrative timestamps (`10:24`…`10:37`); no greeting bubble, so the thread count is exactly 10 (REQ-132).
 - Contact strip = Send enquiry / Email / Call (WhatsApp only when `window.wiziConfig.whatsapp` exists), all 44px, values from config.
@@ -971,7 +971,7 @@
 **Deviations / notes for QA**
 
 1. **Greeting bubble removed** so the thread contains exactly the 10 demo messages required by REQ-132 (an extra welcome bubble would have made 11).
-2. **Dialog accessible name** is now "Wizi Team" (the visible header `h2`), not "Chat with Wizi"; the demo label is the adjacent text, not part of the name.
+2. **Dialog accessible name** is now "TechWizi Team" (the visible header `h2`), not "Chat with Wizi"; the demo label is the adjacent text, not part of the name.
 3. **Disabled composer is not focusable** (native disabled semantics). The note is reachable via `aria-describedby` on the field; TASK-040 AC-1 allows "skipped consistently".
 4. **Picker chip sits above the bar** inside the composer, so `#chat-file` is still the only file control (no duplicate ids).
 5. Task commits are sequential on one branch as planned; nothing merged.
@@ -1022,6 +1022,7 @@
 **Merge recommendation (not performed).** The stack `feature/TASK-035-ui-polish` (`dc48d2a`) -> `feature/TASK-036-chat-demo` (`d639641`) -> `feature/TASK-037-messenger-panel` (`6de36dc`) meets the completion gate. Merge order matters because each branch is stacked on the previous one; merge 035 into `develop`, then 036, then 037. TASK-042 should branch from `develop` after those merges. **Merging into `develop` requires the user's explicit authorization.**
 
 **Merge executed (2026-12-07, authorized by the user on request "gurrant merge").**
+
 - Pre-merge hygiene: `assets/js/main.js` formatter change committed as `9ee86b8` on `feature/TASK-037-messenger-panel`, so the branch tip equals the QA-tested tree - **BUG-012 closed** (the remaining TASK-042 scope is OBS-M9-01 and OBS-M9-03 only).
 - Merge order followed the stack: `feature/TASK-035-ui-polish` -> `d78c9b1`, `feature/TASK-036-chat-demo` -> `67b676b`, `feature/TASK-037-messenger-panel` -> `10bafa6` (all `--no-ff` into `develop`).
 - Post-merge verification: `git diff feature/TASK-037-messenger-panel develop` is **empty** (byte-identical tree, no conflict resolutions), `node --check assets/js/main.js` exit 0, `?v=19` on 34 references, 0 stale versions.

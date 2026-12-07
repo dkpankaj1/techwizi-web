@@ -1,4 +1,4 @@
-# Git Workflow — Wizi Static Business Portfolio
+# Git Workflow — TechWizi Static Business Portfolio
 
 | Field       | Value      |
 | ----------- | ---------- |

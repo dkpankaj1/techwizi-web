@@ -1,5 +1,5 @@
 ﻿/**
- * Wizi — main.js
+ * TechWizi — main.js
  * Shared JS: desktop dropdown navigation, stats, project filter, carousel and form
  * validation. The mobile drawer was removed in TASK-030 (REQ-119).
  */

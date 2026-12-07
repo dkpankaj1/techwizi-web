@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 /**
- * Wizi — Tailwind configuration
+ * TechWizi — Tailwind configuration
  * TASK-001 · Foundation
  * Used if/when a compiled Tailwind build is adopted (production CSS, REQ-082).
  * During development the Play CDN in index.html mirrors these tokens.

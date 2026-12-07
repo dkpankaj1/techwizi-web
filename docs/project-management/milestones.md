@@ -1,4 +1,4 @@
-# Milestones — Wizi Static Business Portfolio
+# Milestones — TechWizi Static Business Portfolio
 
 | Field       | Value                                                           |
 | ----------- | --------------------------------------------------------------- |
@@ -104,7 +104,7 @@ Each milestone lists goal, covered requirements, dependencies and exit criteria.
 - **Covers:** REQ-134, REQ-135, REQ-136, REQ-137, REQ-138; amends REQ-124, REQ-126, REQ-132, REQ-133 (extends REQ-125 routing, REQ-130 overlay accessibility, REQ-073 targets).
 - **Dependencies:** M8 (chat launcher/panel shell, TASK-033/034) and **TASK-036 QA retest on v1.5** (the demo transcript and picker it delivers are re-presented, not rebuilt). Requirements v1.6 approved 2026-12-07; ADR-002 records the UI-only decision. No ARC-01 dependency to start; the MOD-011 section of `docs/system-architecture.md` is still owed.
 - **Exit criteria:**
-  - Header shows initials avatar, "Wizi Team" and the **non-collapsible** "Example conversation - not live chat" label that stays visible while the thread scrolls (REQ-126/REQ-134).
+  - Header shows initials avatar, "TechWizi Team" and the **non-collapsible** "Example conversation - not live chat" label that stays visible while the thread scrolls (REQ-126/REQ-134).
   - Exactly 10 demo messages render as asymmetric bubbles (team left, visitor right) with static timestamps; 1000+ character messages wrap with zero horizontal overflow; the thread is one scroll container opening at the newest message (REQ-132/REQ-137).
   - Contact strip carries enquiry / email / call (plus WhatsApp only when D-09 is configured) at >= 44px targets with accessible names (REQ-125/REQ-136).
   - Composer is **disabled** with the persistent note, announces its state, never sends, never appends a bubble, never stores a draft; the attach control sits in the composer bar and still never transmits (REQ-135/REQ-133).

@@ -1,4 +1,4 @@
-# Regression Report — Wizi Static Business Portfolio
+# Regression Report — TechWizi Static Business Portfolio
 
 | Field       | Value      |
 | ----------- | ---------- |

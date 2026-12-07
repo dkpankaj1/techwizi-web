@@ -1,4 +1,4 @@
-﻿# Bug Reports — Wizi Static Business Portfolio
+﻿# Bug Reports — TechWizi Static Business Portfolio
 
 | Field       | Value      |
 | ----------- | ---------- |

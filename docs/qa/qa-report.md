@@ -1,4 +1,4 @@
-# QA Report — Wizi Static Business Portfolio
+# QA Report — TechWizi Static Business Portfolio
 
 | Field       | Value         |
 | ----------- | ------------- |
@@ -875,7 +875,7 @@ Previously open: BUG-008 (Low), BUG-009 (Low) - unchanged, not in this diff.
 | 036  | 2   | Pass           | Chip "name · KB", not-uploaded note, status announcement (TC-268)                                                                                    |
 | 036  | 3   | Pass           | Clear + close/reopen discard the selection (TC-269)                                                                                                  |
 | 036  | 4   | Pass           | 0 requests, storage 0/0 (TC-270)                                                                                                                     |
-| 037  | 1   | Pass           | Avatar "W" + "Wizi Team" + label inside `.chat-head`; label still visible after scrolling the thread to the oldest message (TC-273/274)              |
+| 037  | 1   | Pass           | Avatar "W" + "TechWizi Team" + label inside `.chat-head`; label still visible after scrolling the thread to the oldest message (TC-273/274)          |
 | 037  | 2   | Pass           | No "online"/"typing"/"last seen"; no WhatsApp/Messenger marks (TC-276)                                                                               |
 | 037  | 3   | Pass           | Reopen re-renders the label, status announces "Chat opened", focus returns to the launcher (TC-275)                                                  |
 | 037  | 4   | Pass           | 320/375/768/1440 header fits, label on one line, 0 overflow (TC-273/283)                                                                             |
@@ -927,7 +927,7 @@ Previously open: BUG-008 (Low), BUG-009 (Low) - unchanged, not in this diff.
 - `closeChat()` was correctly re-scoped from the old body container to the whole panel when the picker moved into the composer - the reset still works (TC-292).
 - Removal is clean: `.chat-demo*`, `.chat-msg`, `.chat-notice`, `.chat-actions`, `.chat-action*` and the double safe-area padding are gone; no orphaned selectors found by grep.
 - The scroll-to-newest call was moved _after_ the panel is un-hidden - otherwise the container has no measurable height (bug found and fixed during development).
-- Minor: the send button lacks an `aria-describedby` to the note (OBS-M9-01); the dialog name changed to "Wizi Team" (OBS-M9-03); `.chat-bubble` computes `transition-property: all` with 0 s (OBS-M9-04).
+- Minor: the send button lacks an `aria-describedby` to the note (OBS-M9-01); the dialog name changed to "TechWizi Team" (OBS-M9-03); `.chat-bubble` computes `transition-property: all` with 0 s (OBS-M9-04).
 
 ### Bugs
 
@@ -945,7 +945,7 @@ Previously open: BUG-008 (Low, unchanged), BUG-009 (Low, unchanged).
 | --------- | ------------------------------------------------------------------------------------------------- | ---------------- |
 | OBS-M9-01 | Disabled send button has its own `aria-label` but no `aria-describedby` to the composer note      | Follow-up polish |
 | OBS-M9-02 | Disabled composer controls are skipped by Tab (native semantics) - accepted against TASK-040 AC-1 | None             |
-| OBS-M9-03 | Dialog accessible name is "Wizi Team" (visible `h2`) rather than "Chat with Wizi"                 | Follow-up polish |
+| OBS-M9-03 | Dialog accessible name is "TechWizi Team" (visible `h2`) rather than "Chat with Wizi"             | Follow-up polish |
 | OBS-M9-04 | `.chat-bubble` computes `transition-property: all` with a 0 s duration                            | None             |
 | OBS-M9-05 | TASK-036 AC-1's v1.5 presentation clause is superseded by approved REQ-132 v1.6                   | **PM decision**  |
 
