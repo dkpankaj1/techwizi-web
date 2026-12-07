@@ -492,9 +492,87 @@
     });
   }
 
+  /* Scripted chat content (TASK-034, REQ-125/126): no live agent, no input that could
+     imply a message is sent, no storage. Links come from the centralized config (REQ-117)
+     and the enquiry link reuses this page's own relative contact path so nested pages work. */
+  function chatEnquiryHref() {
+    var link = document.querySelector('a[href$="contact.html"]');
+    var base = link ? link.getAttribute('href') : 'contact.html';
+    return base + '#enquiry';
+  }
+
+  function renderChatContent() {
+    if (!chatBody || chatBody.getAttribute('data-chat-rendered')) return;
+    chatBody.setAttribute('data-chat-rendered', 'true');
+    var cfg = window.wiziConfig || {};
+    var brand = cfg.brand || 'Wizi';
+
+    var greeting = document.createElement('div');
+    greeting.className = 'chat-msg';
+    var greetingText = document.createElement('p');
+    greetingText.textContent =
+      'Hi — thanks for visiting ' +
+      brand +
+      '. What can we help you with today?';
+    greeting.appendChild(greetingText);
+
+    var notice = document.createElement('p');
+    notice.className = 'chat-notice';
+    notice.textContent =
+      'Live chat is not available in this version of the site, so no agent is reading messages here. Choose an option below and your request goes straight to the team.';
+
+    var actions = [
+      { label: 'Send an enquiry', href: chatEnquiryHref(), primary: true }
+    ];
+    if (cfg.email && cfg.email.href) {
+      actions.push({ label: 'Email ' + cfg.email.display, href: cfg.email.href });
+    }
+    if (cfg.phone && cfg.phone.href) {
+      actions.push({ label: 'Call ' + cfg.phone.display, href: cfg.phone.href });
+    }
+    if (cfg.whatsapp) {
+      actions.push({
+        label: 'Message us on WhatsApp',
+        href: cfg.whatsapp,
+        external: true
+      });
+    }
+
+    var list = document.createElement('ul');
+    list.className = 'chat-actions';
+    actions.forEach(function (item) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.className = 'chat-action' + (item.primary ? ' chat-action--primary' : '');
+      a.setAttribute('href', item.href);
+      a.textContent = item.label;
+      if (item.external) {
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+      }
+      a.addEventListener('click', function () {
+        closeChat();
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+
+    chatBody.appendChild(greeting);
+    chatBody.appendChild(notice);
+    chatBody.appendChild(list);
+
+    if (cfg.hours) {
+      var hours = document.createElement('p');
+      hours.className = 'chat-hours';
+      hours.textContent = 'Office hours: ' + cfg.hours;
+      chatBody.appendChild(hours);
+    }
+  }
+
   function openChat() {
     buildChat();
     closeSheet();
+    renderChatContent();
     chatReturnFocus = document.activeElement;
     chatEl.hidden = false;
     chatOpen = true;
