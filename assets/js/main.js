@@ -1397,4 +1397,25 @@
       fields.forEach(clearError);
     });
   }
+
+  /* ---------------- Progressive Web App (PWA) ---------------- *
+   * Registers the offline service worker. The URL is resolved from this
+   * script's own location (assets/js/main.js -> site root) so it works both
+   * at the domain root and under a sub-folder deployment (ADR-009 paths). */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      var script = document.querySelector('script[src*="assets/js/main.js"]');
+      var swUrl;
+      try {
+        swUrl = script
+          ? new URL('../../service-worker.js', script.src)
+          : new URL('service-worker.js', document.baseURI);
+      } catch (err) {
+        return;
+      }
+      navigator.serviceWorker.register(swUrl).catch(function () {
+        /* Offline support is an enhancement; ignore unsupported contexts. */
+      });
+    });
+  }
 })();

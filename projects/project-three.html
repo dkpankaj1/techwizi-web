@@ -9,7 +9,26 @@
       content="Case study: a field service mobile app built by Wizi for a facilities contractor — job dispatch, photo evidence and offline-first scheduling."
     />
     <meta name="theme-color" content="#f97316" />
-    <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+    <!-- iOS standalone PWA: launch full-screen without the Safari URL bar -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Wizi" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../images/icons/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="../images/icons/favicon-16x16.png"
+    />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="../images/icons/apple-touch-icon.png" />
 
     <!-- Open Graph (finalize per-page in TASK-017) -->
     <meta property="og:title" content="Web Development — Wizi" />
@@ -844,7 +863,7 @@
     </nav>
 
     <script src="../assets/js/site-config.js" defer></script>
-    <script src="../assets/js/main.js?v=19" defer></script>
+    <script src="../assets/js/main.js?v=20" defer></script>
     <script>
       document.getElementById('year').textContent = new Date().getFullYear();
     </script>
