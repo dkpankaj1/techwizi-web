@@ -683,7 +683,8 @@
      (REQ-133) sits in the bar. No request, no storage, no draft retention - the
      phase-2 messaging API is what makes this live. */
   function renderChatComposer() {
-    if (!chatComposer || chatComposer.getAttribute('data-chat-rendered')) return;
+    if (!chatComposer || chatComposer.getAttribute('data-chat-rendered'))
+      return;
     chatComposer.setAttribute('data-chat-rendered', 'true');
 
     var chip = document.createElement('div');
@@ -739,7 +740,10 @@
     send.type = 'button';
     send.className = 'chat-send';
     send.disabled = true;
-    send.setAttribute('aria-label', 'Send message (not available in this version)');
+    send.setAttribute(
+      'aria-label',
+      'Send message (not available in this version)'
+    );
     send.textContent = 'Send';
 
     var fileNote = document.createElement('p');
