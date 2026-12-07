@@ -636,8 +636,54 @@
     renderChatComposer();
   }
 
-  /* Contact strip (TASK-039 / REQ-136) - authored in the next commit. */
-  function renderChatStrip() {}
+  /* Contact strip (TASK-039 / REQ-136): one compact row of >= 44px targets that
+     replaces the three stacked quick-action buttons. Every value comes from the
+     centralized config (REQ-117); WhatsApp renders only when a number exists (D-09). */
+  function renderChatStrip() {
+    if (!chatStrip || chatStrip.getAttribute('data-chat-rendered')) return;
+    chatStrip.setAttribute('data-chat-rendered', 'true');
+    var cfg = window.wiziConfig || {};
+
+    var items = [{ label: 'Send enquiry', href: chatEnquiryHref() }];
+    if (cfg.email && cfg.email.href) {
+      items.push({ label: 'Email', href: cfg.email.href });
+    }
+    if (cfg.phone && cfg.phone.href) {
+      items.push({ label: 'Call', href: cfg.phone.href });
+    }
+    if (cfg.whatsapp) {
+      items.push({ label: 'WhatsApp', href: cfg.whatsapp, external: true });
+    }
+
+    var row = document.createElement('div');
+    row.className = 'chat-strip-row';
+
+    items.forEach(function (item) {
+      var link = document.createElement('a');
+      link.className = 'chat-strip-link';
+      link.setAttribute('href', item.href);
+      link.textContent = item.label;
+      if (item.external) {
+        link.setAttribute('target', '_blank');
+        link.setAttribute('rel', 'noopener noreferrer');
+      }
+      link.addEventListener('click', function () {
+        closeChat();
+      });
+      row.appendChild(link);
+    });
+
+    chatStrip.appendChild(row);
+
+    if (cfg.hours) {
+      var note = document.createElement('p');
+      note.className = 'chat-strip-note';
+      note.textContent = 'Office hours: ' + cfg.hours;
+      chatStrip.appendChild(note);
+    }
+
+    chatStrip.hidden = false;
+  }
 
   /* UI-only composer (TASK-040 / REQ-135) - authored in the next commit. */
   function renderChatComposer() {}
