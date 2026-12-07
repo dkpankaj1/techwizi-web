@@ -402,6 +402,8 @@
   var chatPanel = null;
   var chatLauncher = null;
   var chatBody = null;
+  var chatStrip = null;
+  var chatComposer = null;
   var chatStatus = null;
   var chatOpen = false;
   var chatReturnFocus = null;
@@ -473,16 +475,29 @@
     var head = document.createElement('div');
     head.className = 'chat-head';
 
+    /* Messenger identity block (REQ-134): initials avatar, sender name and a
+       NON-collapsible demo label. The label lives in the header, outside the
+       scroll container, so it can never be scrolled out of view (REQ-126). */
+    var avatar = document.createElement('span');
+    avatar.className = 'chat-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = 'W';
+
     var headText = document.createElement('div');
+    headText.className = 'chat-head-text';
+
     var title = document.createElement('h2');
     title.className = 'chat-title';
     title.id = 'chat-title';
-    title.textContent = 'Chat with Wizi';
-    var sub = document.createElement('p');
-    sub.className = 'chat-sub';
-    sub.textContent = 'We reply to enquiries within one business day.';
+    title.textContent = ((window.wiziConfig || {}).brand || 'Wizi') + ' Team';
+
+    var demoLabel = document.createElement('p');
+    demoLabel.className = 'chat-demo-label';
+    demoLabel.id = 'chat-demo-label';
+    demoLabel.textContent = 'Example conversation - not live chat';
+
     headText.appendChild(title);
-    headText.appendChild(sub);
+    headText.appendChild(demoLabel);
 
     var close = document.createElement('button');
     close.type = 'button';
@@ -491,13 +506,29 @@
     close.setAttribute('aria-label', 'Close chat');
     close.innerHTML = chatCloseIcon;
 
+    head.appendChild(avatar);
     head.appendChild(headText);
     head.appendChild(close);
 
+    /* Single scroll container for the demo thread (REQ-137). It is deliberately
+       NOT a live region: only chatStatus announces, so opening the panel never
+       dumps the whole transcript into a screen reader. */
     chatBody = document.createElement('div');
-    chatBody.className = 'chat-body';
-    chatBody.setAttribute('data-chat-body', '');
-    chatBody.setAttribute('aria-live', 'polite');
+    chatBody.className = 'chat-thread';
+    chatBody.setAttribute('data-chat-thread', '');
+    chatBody.setAttribute('role', 'group');
+    chatBody.setAttribute('aria-label', 'Example conversation');
+    chatBody.setAttribute('tabindex', '0');
+
+    chatStrip = document.createElement('div');
+    chatStrip.className = 'chat-strip';
+    chatStrip.setAttribute('data-chat-strip', '');
+    chatStrip.hidden = true;
+
+    chatComposer = document.createElement('div');
+    chatComposer.className = 'chat-composer';
+    chatComposer.setAttribute('data-chat-composer', '');
+    chatComposer.hidden = true;
 
     chatStatus = document.createElement('p');
     chatStatus.className = 'sr-only';
@@ -505,6 +536,8 @@
 
     chatPanel.appendChild(head);
     chatPanel.appendChild(chatBody);
+    chatPanel.appendChild(chatStrip);
+    chatPanel.appendChild(chatComposer);
     chatPanel.appendChild(chatStatus);
     chatEl.appendChild(backdrop);
     chatEl.appendChild(chatPanel);
