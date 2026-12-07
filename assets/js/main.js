@@ -597,16 +597,9 @@
     chatBody.setAttribute('data-chat-rendered', 'true');
     var brand = (window.wiziConfig || {}).brand || 'Wizi';
 
-    var messages = [
-      {
-        who: 'team',
-        text:
-          'Hi - thanks for visiting ' +
-          brand +
-          '. Ask us anything here, or use the contact options below.',
-        time: '10:22',
-      },
-    ].concat(chatDemoMessages);
+    /* Exactly the 10 illustrative messages (REQ-132): no extra welcome bubble, so the
+       thread count is unambiguous for QA and the panel never reads as a live chat. */
+    var messages = chatDemoMessages.slice();
 
     messages.forEach(function (message) {
       var row = document.createElement('div');
@@ -795,12 +788,13 @@
     buildChat();
     closeSheet();
     renderChatContent();
-    /* Open at the newest message (REQ-137). Instant scroll keeps reduced-motion
-       users free of animation. */
-    if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
     chatReturnFocus = document.activeElement;
     chatEl.hidden = false;
     chatOpen = true;
+    /* Open at the newest message (REQ-137). Done after the panel is visible so the
+       scroll container has a measurable height; instant scroll keeps reduced-motion
+       users free of animation. */
+    if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
     document.body.classList.add('chat-open');
     chatLauncher.setAttribute('aria-expanded', 'true');
     var focusables = getFocusable(chatPanel);

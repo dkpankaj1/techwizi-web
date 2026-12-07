@@ -423,7 +423,6 @@ body.sheet-open {
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
   animation: chat-in 220ms ease-out;
 }
 @keyframes chat-in {
