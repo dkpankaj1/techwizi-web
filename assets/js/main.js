@@ -1,19 +1,14 @@
 /**
  * Wizi — main.js
- * Shared JS: mobile drawer + desktop dropdown navigation (TASK-003).
- * Project filtering, testimonial carousel and form validation are added later.
+ * Shared JS: desktop dropdown navigation, stats, project filter, carousel and form
+ * validation. The mobile drawer was removed in TASK-030 (REQ-119).
  */
 (function () {
   'use strict';
 
   document.documentElement.classList.add('js');
 
-  /* ---------------- Mobile drawer ---------------- */
-  var toggle = document.querySelector('[data-menu-toggle]');
-  var drawer = document.querySelector('[data-drawer]');
-  var closeBtn = document.querySelector('[data-menu-close]');
-  var lastFocused = null;
-
+  /* Focusable-element helper shared by the overlay modules (TASK-031/033). */
   function getFocusable(container) {
     return Array.prototype.slice
       .call(
@@ -26,69 +21,8 @@
       });
   }
 
-  function openDrawer() {
-    if (!drawer) return;
-    lastFocused = document.activeElement;
-    drawer.hidden = false;
-    document.body.classList.add('drawer-open');
-    if (toggle) toggle.setAttribute('aria-expanded', 'true');
-    var f = getFocusable(drawer);
-    if (f.length) f[0].focus();
-    document.addEventListener('keydown', onDrawerKeydown);
-  }
-
-  function closeDrawer() {
-    if (!drawer || drawer.hidden) return;
-    drawer.hidden = true;
-    document.body.classList.remove('drawer-open');
-    if (toggle) toggle.setAttribute('aria-expanded', 'false');
-    document.removeEventListener('keydown', onDrawerKeydown);
-    if (lastFocused && typeof lastFocused.focus === 'function') {
-      lastFocused.focus();
-    }
-  }
-
-  function onDrawerKeydown(e) {
-    if (e.key === 'Escape') {
-      closeDrawer();
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    var f = getFocusable(drawer);
-    if (!f.length) return;
-    var first = f[0];
-    var last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-
-  if (toggle && drawer) {
-    toggle.addEventListener('click', function () {
-      if (drawer.hidden) openDrawer();
-      else closeDrawer();
-    });
-    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
-    drawer.addEventListener('click', function (e) {
-      if (e.target === drawer) closeDrawer();
-    });
-    Array.prototype.forEach.call(
-      drawer.querySelectorAll('a[href]'),
-      function (a) {
-        a.addEventListener('click', closeDrawer);
-      }
-    );
-    var mq = window.matchMedia('(min-width: 1024px)');
-    var onMq = function (e) {
-      if (e.matches) closeDrawer();
-    };
-    if (mq.addEventListener) mq.addEventListener('change', onMq);
-    else if (mq.addListener) mq.addListener(onMq);
-  }
+  /* Mobile drawer removed in TASK-030 (REQ-119): navigation at < lg is the
+     bottom navigation plus its bottom-sheet submenus (TASK-031/032). */
 
   /* ---------------- Desktop dropdowns ---------------- */
   var dropdowns = Array.prototype.slice.call(
