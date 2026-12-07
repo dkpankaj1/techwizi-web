@@ -411,6 +411,36 @@
   var chatCloseIcon =
     '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
+  /* 10 sample messages (5 exchanges) for REQ-132. Illustrative only: no real
+     client data, nothing is transmitted or stored. */
+  var chatDemoMessages = [
+    { who: 'visitor', text: 'Hi, do you build custom web applications?' },
+    {
+      who: 'team',
+      text: 'Hello. Yes, we build web platforms, custom software and mobile apps.',
+    },
+    { who: 'visitor', text: 'Roughly how long does a typical project take?' },
+    {
+      who: 'team',
+      text: 'Most engagements run four to twelve weeks depending on scope.',
+    },
+    { who: 'visitor', text: 'Can you also handle hosting and security?' },
+    {
+      who: 'team',
+      text: 'We do. We set up hosting, CCTV and IT security as part of delivery.',
+    },
+    { who: 'visitor', text: 'How do I get a quote?' },
+    {
+      who: 'team',
+      text: 'Send the enquiry form or call us. We reply within one business day.',
+    },
+      { who: 'visitor', text: 'Do you work with small businesses too?' },
+      {
+        who: 'team',
+        text: 'Yes. We work with single-site shops as well as multi-branch teams.',
+      },
+  ];
+
   function buildChat() {
     if (chatEl) return;
 
@@ -568,6 +598,109 @@
     chatBody.appendChild(notice);
     chatBody.appendChild(list);
 
+    /* Labelled example conversation (TASK-036 / REQ-132, OQ-11 option b):
+       collapsed by default and explicitly marked as a demo, not live chat. */
+    var demo = document.createElement('details');
+    demo.className = 'chat-demo';
+    var demoSummary = document.createElement('summary');
+    demoSummary.className = 'chat-demo-summary';
+    demoSummary.textContent = 'See an example conversation';
+    var demoTag = document.createElement('p');
+    demoTag.className = 'chat-demo-tag';
+    demoTag.textContent = 'Example conversation, not a live chat.';
+    var demoList = document.createElement('ol');
+    demoList.className = 'chat-demo-list';
+    chatDemoMessages.forEach(function (message) {
+      var item = document.createElement('li');
+      item.className = 'chat-demo-msg chat-demo-msg--' + message.who;
+      var who = document.createElement('span');
+      who.className = 'chat-demo-who';
+      who.textContent =
+        message.who === 'team' ? 'Wizi (example)' : 'Visitor (example)';
+      var bubble = document.createElement('p');
+      bubble.className = 'chat-demo-text';
+      bubble.textContent = message.text;
+      item.appendChild(who);
+      item.appendChild(bubble);
+      demoList.appendChild(item);
+    });
+    demo.appendChild(demoSummary);
+    demo.appendChild(demoTag);
+    demo.appendChild(demoList);
+    chatBody.appendChild(demo);
+
+    /* Non-transmitting file picker (TASK-036 / REQ-133): shows the name and size
+       only. No FileReader, no network request, no storage. */
+    var attach = document.createElement('div');
+    attach.className = 'chat-attach';
+
+    var attachLabel = document.createElement('label');
+    attachLabel.className = 'chat-attach-btn';
+    attachLabel.setAttribute('for', 'chat-file');
+    attachLabel.textContent = 'Attach a file';
+
+    var attachInput = document.createElement('input');
+    attachInput.type = 'file';
+    attachInput.id = 'chat-file';
+    attachInput.className = 'chat-file';
+    attachInput.setAttribute('data-chat-file', '');
+    attachInput.setAttribute('aria-describedby', 'chat-file-note');
+
+    var attachChip = document.createElement('div');
+    attachChip.className = 'chat-attach-chip';
+    attachChip.hidden = true;
+    attachChip.setAttribute('data-chat-file-chip', '');
+
+    var attachName = document.createElement('span');
+    attachName.className = 'chat-attach-name';
+    attachName.setAttribute('data-chat-file-name', '');
+
+    var attachClear = document.createElement('button');
+    attachClear.type = 'button';
+    attachClear.className = 'chat-attach-clear';
+    attachClear.setAttribute('data-chat-file-clear', '');
+    attachClear.setAttribute('aria-label', 'Remove selected file');
+    attachClear.textContent = '\u00d7';
+
+    attachChip.appendChild(attachName);
+    attachChip.appendChild(attachClear);
+
+    var attachNote = document.createElement('p');
+    attachNote.className = 'chat-attach-note';
+    attachNote.id = 'chat-file-note';
+    attachNote.textContent =
+      'Files are not uploaded or stored in this version. Attach the file to your email or enquiry instead.';
+
+    attach.appendChild(attachLabel);
+    attach.appendChild(attachInput);
+    attach.appendChild(attachChip);
+    attach.appendChild(attachNote);
+    chatBody.appendChild(attach);
+
+    attachInput.addEventListener('change', function () {
+      var file = attachInput.files && attachInput.files[0];
+      if (!file) {
+        attachChip.hidden = true;
+        attachName.textContent = '';
+        return;
+      }
+      var kb = Math.max(1, Math.round(file.size / 1024));
+      attachName.textContent = file.name + ' \u00b7 ' + kb + ' KB';
+      attachChip.hidden = false;
+      if (chatStatus) {
+        chatStatus.textContent =
+          'File selected: ' + file.name + '. It is not uploaded.';
+      }
+    });
+
+    attachClear.addEventListener('click', function () {
+      attachInput.value = '';
+      attachName.textContent = '';
+      attachChip.hidden = true;
+      attachInput.focus();
+      if (chatStatus) chatStatus.textContent = 'File removed.';
+    });
+
     if (cfg.hours) {
       var hours = document.createElement('p');
       hours.className = 'chat-hours';
@@ -596,6 +729,15 @@
     if (!chatEl || !chatOpen) return;
     chatEl.hidden = true;
     chatOpen = false;
+    /* Reset the picker so a chosen file is not retained across opens (EC-27). */
+    if (chatBody) {
+      var picker = chatBody.querySelector('[data-chat-file]');
+      var chip = chatBody.querySelector('[data-chat-file-chip]');
+      var chipName = chatBody.querySelector('[data-chat-file-name]');
+      if (picker) picker.value = '';
+      if (chip) chip.hidden = true;
+      if (chipName) chipName.textContent = '';
+    }
     document.body.classList.remove('chat-open');
     chatLauncher.setAttribute('aria-expanded', 'false');
     document.removeEventListener('keydown', onChatKeydown);
