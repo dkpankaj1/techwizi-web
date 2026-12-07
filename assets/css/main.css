@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Wizi — Base Styles & Design Tokens
    TASK-001 · Foundation
    Tokens align with docs/requirements.md v1.2
@@ -508,151 +508,48 @@ body.sheet-open {
   outline: 3px solid var(--color-primary-dark);
   outline-offset: -3px;
 }
-.chat-msg {
-  max-width: 22rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem 0.75rem 0.75rem 0.25rem;
-  background: var(--color-cloud);
-  border: 1px solid var(--color-border);
-  color: var(--color-ink);
-}
-.chat-msg p {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-.chat-notice {
-  margin: 0.85rem 0 0;
-  font-size: 0.8rem;
-  line-height: 1.5;
-  color: var(--color-slate);
-}
-.chat-actions {
-  margin: 0.85rem 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.5rem;
-}
-.chat-action {
+/* Asymmetric messenger bubbles (TASK-038 / REQ-132, REQ-137) */
+.chat-row {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
+  margin-bottom: 0.6rem;
 }
-.chat-action:hover,
-.chat-action:focus-visible {
-  background: var(--color-cloud);
-  color: var(--color-primary-darker);
+.chat-row:last-child {
+  margin-bottom: 0;
 }
-.chat-action--primary {
-  border-color: transparent;
-  background: var(--color-primary);
+.chat-row--team {
+  justify-content: flex-start;
 }
-.chat-action--primary:hover,
-.chat-action--primary:focus-visible {
-  background: var(--color-primary-dark);
-  color: var(--color-ink);
+.chat-row--visitor {
+  justify-content: flex-end;
 }
-.chat-hours {
-  margin: 0.85rem 0 0;
-  font-size: 0.8rem;
-  color: var(--color-muted);
-}
-
-/* ---------- Chat example conversation (TASK-036 / REQ-132) ----------
-   Collapsed by default and explicitly labelled as a demo, not a live chat. */
-.chat-demo {
-  margin-top: 0.85rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-.chat-demo-summary {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 2.75rem;
-  padding: 0.7rem 0.9rem;
-  font-weight: 600;
-  color: var(--color-ink);
-  cursor: pointer;
-}
-/* Explicit expand indicator (BUG-010). `display: flex` suppresses the native
-   `::marker`, so the affordance is drawn here; rotates when expanded. This is
-   the chat demo control only - REQ-120's chevron removal covers the bottom nav. */
-.chat-demo-summary::after {
-  content: '';
-  flex: 0 0 auto;
-  margin-left: auto;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 0.15s ease-in-out;
-}
-.chat-demo[open] .chat-demo-summary::after {
-  transform: scaleY(-1) rotate(45deg);
-}
-.chat-demo-summary:hover,
-.chat-demo-summary:focus-visible {
-  color: var(--color-primary-darker);
-}
-.chat-demo-tag {
-  margin: 0 0.9rem 0.5rem;
-  padding: 0.3rem 0.5rem;
-  border-radius: 0.35rem;
-  background: var(--color-cloud);
-  color: var(--color-slate);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.chat-demo-list {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0 0.9rem 0.9rem;
-  list-style: none;
-}
-.chat-demo-msg {
-  display: grid;
-  gap: 0.15rem;
-  max-width: 92%;
-  padding: 0.5rem 0.65rem;
-  border-radius: 0.6rem;
-  font-size: 0.85rem;
+.chat-bubble {
+  max-width: 85%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.9rem;
+  font-size: 0.9rem;
   line-height: 1.45;
 }
-.chat-demo-msg--visitor {
-  justify-self: end;
-  border: 1px solid var(--color-border);
-  background: var(--color-cloud);
+.chat-bubble--team {
+  border-color: var(--color-border);
+  border-bottom-left-radius: 0.25rem;
+  background: var(--color-surface);
   color: var(--color-ink);
 }
-.chat-demo-msg--team {
-  justify-self: start;
+.chat-bubble--visitor {
+  border-bottom-right-radius: 0.25rem;
   background: var(--color-primary-light);
   color: var(--color-ink);
 }
-.chat-demo-who {
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-slate);
-}
-.chat-demo-text {
+.chat-bubble-text {
   margin: 0;
+  overflow-wrap: anywhere;
+}
+.chat-bubble-meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--color-slate);
 }
 
 /* ---------- Chat file picker, non-transmitting (TASK-036 / REQ-133) ---------- */
@@ -762,9 +659,6 @@ body.chat-open {
 @media (prefers-reduced-motion: reduce) {
   .chat-panel {
     animation: none;
-  }
-  .chat-demo-summary::after {
-    transition: none;
   }
 }
 
