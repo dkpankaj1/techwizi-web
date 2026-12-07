@@ -11,7 +11,7 @@
  *  - Cross-origin (fonts, Tailwind CDN): runtime cache only, never blocking.
  */
 
-var CACHE_NAME = 'wizi-static-v4';
+var CACHE_NAME = 'wizi-static-v5';
 
 var PRECACHE = [
   './',
