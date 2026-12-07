@@ -111,7 +111,14 @@
   );
   var sheetSources = {
     services: { menu: '#services-menu', title: 'Services' },
-    projects: { menu: '#projects-menu', title: 'Projects' }
+    projects: { menu: '#projects-menu', title: 'Projects' },
+    more: {
+      title: 'More',
+      items: [
+        { href: 'about.html', label: 'About' },
+        { href: 'testimonials.html', label: 'Testimonials' }
+      ]
+    }
   };
   var sheetTriggers = [];
 
@@ -120,11 +127,14 @@
       bottomNav.querySelectorAll('a[href]'),
       function (el) {
         var href = el.getAttribute('href') || '';
-        var key = /services\.html$/.test(href)
-          ? 'services'
-          : /projects\.html$/.test(href)
-            ? 'projects'
-            : null;
+        var key = el.getAttribute('data-sheet-menu');
+        if (!key) {
+          key = /services\.html$/.test(href)
+            ? 'services'
+            : /projects\.html$/.test(href)
+              ? 'projects'
+              : null;
+        }
         if (key) sheetTriggers.push({ el: el, key: key });
       }
     );
@@ -194,12 +204,33 @@
     });
   }
 
-  function populateSheet(key) {
+  function populateSheet(key, trigger) {
     var def = sheetSources[key];
     if (!def) return;
-    var source = document.querySelector(def.menu);
     sheetList.textContent = '';
     sheetTitle.textContent = def.title;
+
+    if (def.items) {
+      /* Explicit children (More): keep the trigger's relative prefix so nested
+         pages resolve correctly (TASK-032, REQ-121). */
+      var base = (trigger && trigger.getAttribute('href') ? trigger.getAttribute('href') : '').replace(
+        /about\.html$/,
+        ''
+      );
+      def.items.forEach(function (item) {
+        var li = document.createElement('li');
+        var link = document.createElement('a');
+        link.className = 'sheet-link';
+        link.setAttribute('href', base + item.href);
+        link.textContent = item.label;
+        li.appendChild(link);
+        sheetList.appendChild(li);
+      });
+      markSheetLinks();
+      return;
+    }
+
+    var source = document.querySelector(def.menu);
     if (!source) return;
     Array.prototype.forEach.call(
       source.querySelectorAll('a[href]'),
@@ -213,11 +244,69 @@
         sheetList.appendChild(li);
       }
     );
+    markSheetLinks();
+  }
+
+  /* Bottom-nav active-state mapping (TASK-032, REQ-122):
+     Home | Services (incl. detail) | Projects (incl. detail) | More (About, Testimonials) | Contact. */
+  var navMap = [
+    { key: 'home', test: /(^|\/)index\.html$/ },
+    { key: 'services', test: /(^|\/)services(\.html$|\/)/ },
+    { key: 'projects', test: /(^|\/)projects(\.html$|\/)/ },
+    { key: 'more', test: /(^|\/)(about|testimonials)\.html$/ },
+    { key: 'contact', test: /(^|\/)contact\.html$/ }
+  ];
+
+  function currentNavKey() {
+    var path = window.location.pathname;
+    for (var i = 0; i < navMap.length; i++) {
+      if (navMap[i].test.test(path)) return navMap[i].key;
+    }
+    return null;
+  }
+
+  function markBottomNav() {
+    if (!bottomNav) return;
+    var active = currentNavKey();
+    Array.prototype.forEach.call(
+      bottomNav.querySelectorAll('a[href]'),
+      function (a) {
+        var key =
+          a.getAttribute('data-sheet-trigger') ||
+          a.getAttribute('data-sheet-menu');
+        if (!key) {
+          var href = a.getAttribute('href') || '';
+          if (/index\.html$/.test(href)) key = 'home';
+          else if (/contact\.html$/.test(href)) key = 'contact';
+        }
+        if (active && key === active) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      }
+    );
+  }
+
+  function markSheetLinks() {
+    var here = window.location.pathname;
+    var marked = false;
+    Array.prototype.forEach.call(
+      sheetList.querySelectorAll('.sheet-link'),
+      function (a) {
+        /* Only the first matching row is marked: several cloned entries can point
+           at the same page (category placeholder links), and marking them all
+           would read as "everything is current". */
+        if (!marked && a.pathname === here) {
+          a.setAttribute('aria-current', 'page');
+          marked = true;
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      }
+    );
   }
 
   function openSheet(key, trigger) {
     buildSheet();
-    populateSheet(key);
+    populateSheet(key, trigger);
     sheetKey = key;
     sheetTrigger = trigger;
     sheetEl.hidden = false;
@@ -289,6 +378,9 @@
         }
       });
     });
+
+    /* Apply REQ-122 active mapping for the current page. */
+    markBottomNav();
 
     /* Exit the mobile layout while a sheet is open (EC-18). */
     var btmMq = window.matchMedia('(min-width: 1024px)');

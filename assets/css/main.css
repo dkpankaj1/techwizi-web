@@ -372,6 +372,10 @@ h6 {
   background: var(--color-cloud);
   color: var(--color-primary-darker);
 }
+.sheet-link[aria-current='page'] {
+  color: var(--color-primary-darker);
+  font-weight: 600;
+}
 body.sheet-open {
   overflow: hidden;
 }
