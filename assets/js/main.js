@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Wizi — main.js
  * Shared JS: desktop dropdown navigation, stats, project filter, carousel and form
  * validation. The mobile drawer was removed in TASK-030 (REQ-119).
@@ -402,6 +402,8 @@
   var chatPanel = null;
   var chatLauncher = null;
   var chatBody = null;
+  var chatStrip = null;
+  var chatComposer = null;
   var chatStatus = null;
   var chatOpen = false;
   var chatReturnFocus = null;
@@ -414,30 +416,55 @@
   /* 10 sample messages (5 exchanges) for REQ-132. Illustrative only: no real
      client data, nothing is transmitted or stored. */
   var chatDemoMessages = [
-    { who: 'visitor', text: 'Hi, do you build custom web applications?' },
+    {
+      who: 'visitor',
+      text: 'Hi, do you build custom web applications?',
+      time: '10:24',
+    },
     {
       who: 'team',
       text: 'Hello. Yes, we build web platforms, custom software and mobile apps.',
+      time: '10:25',
     },
-    { who: 'visitor', text: 'Roughly how long does a typical project take?' },
+    {
+      who: 'visitor',
+      text: 'Roughly how long does a typical project take?',
+      time: '10:27',
+    },
     {
       who: 'team',
       text: 'Most engagements run four to twelve weeks depending on scope.',
+      time: '10:28',
     },
-    { who: 'visitor', text: 'Can you also handle hosting and security?' },
+    {
+      who: 'visitor',
+      text: 'Can you also handle hosting and security?',
+      time: '10:30',
+    },
     {
       who: 'team',
       text: 'We do. We set up hosting, CCTV and IT security as part of delivery.',
+      time: '10:31',
     },
-    { who: 'visitor', text: 'How do I get a quote?' },
+    {
+      who: 'visitor',
+      text: 'How do I get a quote?',
+      time: '10:33',
+    },
     {
       who: 'team',
       text: 'Send the enquiry form or call us. We reply within one business day.',
+      time: '10:34',
     },
-    { who: 'visitor', text: 'Do you work with small businesses too?' },
+    {
+      who: 'visitor',
+      text: 'Do you work with small businesses too?',
+      time: '10:36',
+    },
     {
       who: 'team',
       text: 'Yes. We work with single-site shops as well as multi-branch teams.',
+      time: '10:37',
     },
   ];
 
@@ -473,16 +500,29 @@
     var head = document.createElement('div');
     head.className = 'chat-head';
 
+    /* Messenger identity block (REQ-134): initials avatar, sender name and a
+       NON-collapsible demo label. The label lives in the header, outside the
+       scroll container, so it can never be scrolled out of view (REQ-126). */
+    var avatar = document.createElement('span');
+    avatar.className = 'chat-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = 'W';
+
     var headText = document.createElement('div');
+    headText.className = 'chat-head-text';
+
     var title = document.createElement('h2');
     title.className = 'chat-title';
     title.id = 'chat-title';
-    title.textContent = 'Chat with Wizi';
-    var sub = document.createElement('p');
-    sub.className = 'chat-sub';
-    sub.textContent = 'We reply to enquiries within one business day.';
+    title.textContent = ((window.wiziConfig || {}).brand || 'Wizi') + ' Team';
+
+    var demoLabel = document.createElement('p');
+    demoLabel.className = 'chat-demo-label';
+    demoLabel.id = 'chat-demo-label';
+    demoLabel.textContent = 'Example conversation - not live chat';
+
     headText.appendChild(title);
-    headText.appendChild(sub);
+    headText.appendChild(demoLabel);
 
     var close = document.createElement('button');
     close.type = 'button';
@@ -491,13 +531,29 @@
     close.setAttribute('aria-label', 'Close chat');
     close.innerHTML = chatCloseIcon;
 
+    head.appendChild(avatar);
     head.appendChild(headText);
     head.appendChild(close);
 
+    /* Single scroll container for the demo thread (REQ-137). It is deliberately
+       NOT a live region: only chatStatus announces, so opening the panel never
+       dumps the whole transcript into a screen reader. */
     chatBody = document.createElement('div');
-    chatBody.className = 'chat-body';
-    chatBody.setAttribute('data-chat-body', '');
-    chatBody.setAttribute('aria-live', 'polite');
+    chatBody.className = 'chat-thread';
+    chatBody.setAttribute('data-chat-thread', '');
+    chatBody.setAttribute('role', 'group');
+    chatBody.setAttribute('aria-label', 'Example conversation');
+    chatBody.setAttribute('tabindex', '0');
+
+    chatStrip = document.createElement('div');
+    chatStrip.className = 'chat-strip';
+    chatStrip.setAttribute('data-chat-strip', '');
+    chatStrip.hidden = true;
+
+    chatComposer = document.createElement('div');
+    chatComposer.className = 'chat-composer';
+    chatComposer.setAttribute('data-chat-composer', '');
+    chatComposer.hidden = true;
 
     chatStatus = document.createElement('p');
     chatStatus.className = 'sr-only';
@@ -505,6 +561,8 @@
 
     chatPanel.appendChild(head);
     chatPanel.appendChild(chatBody);
+    chatPanel.appendChild(chatStrip);
+    chatPanel.appendChild(chatComposer);
     chatPanel.appendChild(chatStatus);
     chatEl.appendChild(backdrop);
     chatEl.appendChild(chatPanel);
@@ -531,113 +589,136 @@
     return base + '#enquiry';
   }
 
+  /* Messenger thread content (TASK-038 / REQ-132 amended, REQ-137): the greeting
+     plus the 10 illustrative messages rendered as asymmetric bubbles with static
+     timestamps. No real client data; nothing is sent, stored or requested. */
   function renderChatContent() {
     if (!chatBody || chatBody.getAttribute('data-chat-rendered')) return;
     chatBody.setAttribute('data-chat-rendered', 'true');
+    var brand = (window.wiziConfig || {}).brand || 'Wizi';
+
+    /* Exactly the 10 illustrative messages (REQ-132): no extra welcome bubble, so the
+       thread count is unambiguous for QA and the panel never reads as a live chat. */
+    var messages = chatDemoMessages.slice();
+
+    messages.forEach(function (message) {
+      var row = document.createElement('div');
+      row.className = 'chat-row chat-row--' + message.who;
+
+      var bubble = document.createElement('div');
+      bubble.className = 'chat-bubble chat-bubble--' + message.who;
+
+      var text = document.createElement('p');
+      text.className = 'chat-bubble-text';
+      text.textContent = message.text;
+
+      var meta = document.createElement('p');
+      meta.className = 'chat-bubble-meta';
+      meta.textContent =
+        (message.who === 'team' ? brand + ' Team' : 'Visitor') +
+        ' \u00b7 ' +
+        message.time;
+
+      bubble.appendChild(text);
+      bubble.appendChild(meta);
+      row.appendChild(bubble);
+      chatBody.appendChild(row);
+    });
+
+    renderChatStrip();
+    renderChatComposer();
+  }
+
+  /* Contact strip (TASK-039 / REQ-136): one compact row of >= 44px targets that
+     replaces the three stacked quick-action buttons. Every value comes from the
+     centralized config (REQ-117); WhatsApp renders only when a number exists (D-09). */
+  function renderChatStrip() {
+    if (!chatStrip || chatStrip.getAttribute('data-chat-rendered')) return;
+    chatStrip.setAttribute('data-chat-rendered', 'true');
     var cfg = window.wiziConfig || {};
-    var brand = cfg.brand || 'Wizi';
 
-    var greeting = document.createElement('div');
-    greeting.className = 'chat-msg';
-    var greetingText = document.createElement('p');
-    greetingText.textContent =
-      'Hi — thanks for visiting ' +
-      brand +
-      '. What can we help you with today?';
-    greeting.appendChild(greetingText);
-
-    var notice = document.createElement('p');
-    notice.className = 'chat-notice';
-    notice.textContent =
-      'Live chat is not available in this version of the site, so no agent is reading messages here. Choose an option below and your request goes straight to the team.';
-
-    var actions = [
-      { label: 'Send an enquiry', href: chatEnquiryHref(), primary: true },
-    ];
+    var items = [{ label: 'Send enquiry', href: chatEnquiryHref() }];
     if (cfg.email && cfg.email.href) {
-      actions.push({
-        label: 'Email ' + cfg.email.display,
-        href: cfg.email.href,
-      });
+      items.push({ label: 'Email', href: cfg.email.href });
     }
     if (cfg.phone && cfg.phone.href) {
-      actions.push({
-        label: 'Call ' + cfg.phone.display,
-        href: cfg.phone.href,
-      });
+      items.push({ label: 'Call', href: cfg.phone.href });
     }
     if (cfg.whatsapp) {
-      actions.push({
-        label: 'Message us on WhatsApp',
-        href: cfg.whatsapp,
-        external: true,
-      });
+      items.push({ label: 'WhatsApp', href: cfg.whatsapp, external: true });
     }
 
-    var list = document.createElement('ul');
-    list.className = 'chat-actions';
-    actions.forEach(function (item) {
-      var li = document.createElement('li');
-      var a = document.createElement('a');
-      a.className =
-        'chat-action' + (item.primary ? ' chat-action--primary' : '');
-      a.setAttribute('href', item.href);
-      a.textContent = item.label;
+    var row = document.createElement('div');
+    row.className = 'chat-strip-row';
+
+    items.forEach(function (item) {
+      var link = document.createElement('a');
+      link.className = 'chat-strip-link';
+      link.setAttribute('href', item.href);
+      link.textContent = item.label;
       if (item.external) {
-        a.setAttribute('target', '_blank');
-        a.setAttribute('rel', 'noopener noreferrer');
+        link.setAttribute('target', '_blank');
+        link.setAttribute('rel', 'noopener noreferrer');
       }
-      a.addEventListener('click', function () {
+      link.addEventListener('click', function () {
         closeChat();
       });
-      li.appendChild(a);
-      list.appendChild(li);
+      row.appendChild(link);
     });
 
-    chatBody.appendChild(greeting);
-    chatBody.appendChild(notice);
-    chatBody.appendChild(list);
+    chatStrip.appendChild(row);
 
-    /* Labelled example conversation (TASK-036 / REQ-132, OQ-11 option b):
-       collapsed by default and explicitly marked as a demo, not live chat. */
-    var demo = document.createElement('details');
-    demo.className = 'chat-demo';
-    var demoSummary = document.createElement('summary');
-    demoSummary.className = 'chat-demo-summary';
-    demoSummary.textContent = 'See an example conversation';
-    var demoTag = document.createElement('p');
-    demoTag.className = 'chat-demo-tag';
-    demoTag.textContent = 'Example conversation, not a live chat.';
-    var demoList = document.createElement('ol');
-    demoList.className = 'chat-demo-list';
-    chatDemoMessages.forEach(function (message) {
-      var item = document.createElement('li');
-      item.className = 'chat-demo-msg chat-demo-msg--' + message.who;
-      var who = document.createElement('span');
-      who.className = 'chat-demo-who';
-      who.textContent =
-        message.who === 'team' ? 'Wizi (example)' : 'Visitor (example)';
-      var bubble = document.createElement('p');
-      bubble.className = 'chat-demo-text';
-      bubble.textContent = message.text;
-      item.appendChild(who);
-      item.appendChild(bubble);
-      demoList.appendChild(item);
-    });
-    demo.appendChild(demoSummary);
-    demo.appendChild(demoTag);
-    demo.appendChild(demoList);
-    chatBody.appendChild(demo);
+    if (cfg.hours) {
+      var note = document.createElement('p');
+      note.className = 'chat-strip-note';
+      note.textContent = 'Office hours: ' + cfg.hours;
+      chatStrip.appendChild(note);
+    }
 
-    /* Non-transmitting file picker (TASK-036 / REQ-133): shows the name and size
-       only. No FileReader, no network request, no storage. */
-    var attach = document.createElement('div');
-    attach.className = 'chat-attach';
+    chatStrip.hidden = false;
+  }
+
+  /* UI-only composer (TASK-040 / REQ-135, ADR-002): the message field and the send
+     control are disabled and explain themselves. The non-transmitting attach control
+     (REQ-133) sits in the bar. No request, no storage, no draft retention - the
+     phase-2 messaging API is what makes this live. */
+  function renderChatComposer() {
+    if (!chatComposer || chatComposer.getAttribute('data-chat-rendered'))
+      return;
+    chatComposer.setAttribute('data-chat-rendered', 'true');
+
+    var chip = document.createElement('div');
+    chip.className = 'chat-attach-chip';
+    chip.hidden = true;
+    chip.setAttribute('data-chat-file-chip', '');
+
+    var chipName = document.createElement('span');
+    chipName.className = 'chat-attach-name';
+    chipName.setAttribute('data-chat-file-name', '');
+
+    var chipClear = document.createElement('button');
+    chipClear.type = 'button';
+    chipClear.className = 'chat-attach-clear';
+    chipClear.setAttribute('data-chat-file-clear', '');
+    chipClear.setAttribute('aria-label', 'Remove selected file');
+    chipClear.textContent = '\u00d7';
+
+    chip.appendChild(chipName);
+    chip.appendChild(chipClear);
+
+    var note = document.createElement('p');
+    note.className = 'chat-send-note';
+    note.id = 'chat-send-note';
+    note.textContent =
+      'Sending is not available in this version - email or call us instead.';
+
+    var bar = document.createElement('div');
+    bar.className = 'chat-composer-bar';
 
     var attachLabel = document.createElement('label');
     attachLabel.className = 'chat-attach-btn';
     attachLabel.setAttribute('for', 'chat-file');
-    attachLabel.textContent = 'Attach a file';
+    attachLabel.textContent = 'Attach';
 
     var attachInput = document.createElement('input');
     attachInput.type = 'file';
@@ -646,67 +727,65 @@
     attachInput.setAttribute('data-chat-file', '');
     attachInput.setAttribute('aria-describedby', 'chat-file-note');
 
-    var attachChip = document.createElement('div');
-    attachChip.className = 'chat-attach-chip';
-    attachChip.hidden = true;
-    attachChip.setAttribute('data-chat-file-chip', '');
+    var field = document.createElement('input');
+    field.type = 'text';
+    field.className = 'chat-field';
+    field.id = 'chat-field';
+    field.disabled = true;
+    field.placeholder = 'Message';
+    field.setAttribute('aria-label', 'Message (not available in this version)');
+    field.setAttribute('aria-describedby', 'chat-send-note');
 
-    var attachName = document.createElement('span');
-    attachName.className = 'chat-attach-name';
-    attachName.setAttribute('data-chat-file-name', '');
+    var send = document.createElement('button');
+    send.type = 'button';
+    send.className = 'chat-send';
+    send.disabled = true;
+    send.setAttribute(
+      'aria-label',
+      'Send message (not available in this version)'
+    );
+    send.textContent = 'Send';
 
-    var attachClear = document.createElement('button');
-    attachClear.type = 'button';
-    attachClear.className = 'chat-attach-clear';
-    attachClear.setAttribute('data-chat-file-clear', '');
-    attachClear.setAttribute('aria-label', 'Remove selected file');
-    attachClear.textContent = '\u00d7';
-
-    attachChip.appendChild(attachName);
-    attachChip.appendChild(attachClear);
-
-    var attachNote = document.createElement('p');
-    attachNote.className = 'chat-attach-note';
-    attachNote.id = 'chat-file-note';
-    attachNote.textContent =
+    var fileNote = document.createElement('p');
+    fileNote.className = 'chat-attach-note';
+    fileNote.id = 'chat-file-note';
+    fileNote.textContent =
       'Files are not uploaded or stored in this version. Attach the file to your email or enquiry instead.';
 
-    attach.appendChild(attachLabel);
-    attach.appendChild(attachInput);
-    attach.appendChild(attachChip);
-    attach.appendChild(attachNote);
-    chatBody.appendChild(attach);
+    bar.appendChild(attachLabel);
+    bar.appendChild(attachInput);
+    bar.appendChild(field);
+    bar.appendChild(send);
+
+    chatComposer.appendChild(chip);
+    chatComposer.appendChild(bar);
+    chatComposer.appendChild(note);
+    chatComposer.appendChild(fileNote);
+    chatComposer.hidden = false;
 
     attachInput.addEventListener('change', function () {
       var file = attachInput.files && attachInput.files[0];
       if (!file) {
-        attachChip.hidden = true;
-        attachName.textContent = '';
+        chip.hidden = true;
+        chipName.textContent = '';
         return;
       }
       var kb = Math.max(1, Math.round(file.size / 1024));
-      attachName.textContent = file.name + ' \u00b7 ' + kb + ' KB';
-      attachChip.hidden = false;
+      chipName.textContent = file.name + ' \u00b7 ' + kb + ' KB';
+      chip.hidden = false;
       if (chatStatus) {
         chatStatus.textContent =
           'File selected: ' + file.name + '. It is not uploaded.';
       }
     });
 
-    attachClear.addEventListener('click', function () {
+    chipClear.addEventListener('click', function () {
       attachInput.value = '';
-      attachName.textContent = '';
-      attachChip.hidden = true;
+      chipName.textContent = '';
+      chip.hidden = true;
       attachInput.focus();
       if (chatStatus) chatStatus.textContent = 'File removed.';
     });
-
-    if (cfg.hours) {
-      var hours = document.createElement('p');
-      hours.className = 'chat-hours';
-      hours.textContent = 'Office hours: ' + cfg.hours;
-      chatBody.appendChild(hours);
-    }
   }
 
   function openChat() {
@@ -716,6 +795,10 @@
     chatReturnFocus = document.activeElement;
     chatEl.hidden = false;
     chatOpen = true;
+    /* Open at the newest message (REQ-137). Done after the panel is visible so the
+       scroll container has a measurable height; instant scroll keeps reduced-motion
+       users free of animation. */
+    if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
     document.body.classList.add('chat-open');
     chatLauncher.setAttribute('aria-expanded', 'true');
     var focusables = getFocusable(chatPanel);
@@ -729,11 +812,12 @@
     if (!chatEl || !chatOpen) return;
     chatEl.hidden = true;
     chatOpen = false;
-    /* Reset the picker so a chosen file is not retained across opens (EC-27). */
-    if (chatBody) {
-      var picker = chatBody.querySelector('[data-chat-file]');
-      var chip = chatBody.querySelector('[data-chat-file-chip]');
-      var chipName = chatBody.querySelector('[data-chat-file-name]');
+    /* Reset the picker so a chosen file is not retained across opens (EC-27/EC-38).
+       The picker now lives in the composer, so search the whole panel. */
+    if (chatPanel) {
+      var picker = chatPanel.querySelector('[data-chat-file]');
+      var chip = chatPanel.querySelector('[data-chat-file-chip]');
+      var chipName = chatPanel.querySelector('[data-chat-file-name]');
       if (picker) picker.value = '';
       if (chip) chip.hidden = true;
       if (chipName) chipName.textContent = '';

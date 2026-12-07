@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Wizi — Base Styles & Design Tokens
    TASK-001 · Foundation
    Tokens align with docs/requirements.md v1.2
@@ -423,7 +423,6 @@ body.sheet-open {
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
   animation: chat-in 220ms ease-out;
 }
 @keyframes chat-in {
@@ -436,23 +435,46 @@ body.sheet-open {
 }
 .chat-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
   border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+/* Initials avatar - no stock photograph implies a real agent (AS-15). */
+.chat-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 2.5rem;
+  width: 2.5rem;
+  border-radius: 9999px;
+  background: var(--color-primary-light);
+  color: var(--color-primary-darker);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.chat-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 .chat-title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--color-ink);
 }
-.chat-sub {
-  margin: 0.15rem 0 0;
-  font-size: 0.8rem;
-  color: var(--color-muted);
+/* Persistent, non-collapsible demo label (REQ-126/134) - always visible. */
+.chat-demo-label {
+  margin: 0.1rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-primary-darker);
 }
 .chat-close {
   display: inline-flex;
@@ -472,172 +494,163 @@ body.sheet-open {
   background: var(--color-cloud);
   color: var(--color-primary-darker);
 }
-.chat-body {
+/* Single scroll container (REQ-137): the thread scrolls, the header/strip/composer do not. */
+.chat-thread {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  padding: 1rem 1.25rem;
-}
-.chat-msg {
-  max-width: 22rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem 0.75rem 0.75rem 0.25rem;
+  overscroll-behavior: contain;
+  padding: 1rem;
   background: var(--color-cloud);
-  border: 1px solid var(--color-border);
+}
+.chat-thread:focus-visible {
+  outline: 3px solid var(--color-primary-dark);
+  outline-offset: -3px;
+}
+/* Asymmetric messenger bubbles (TASK-038 / REQ-132, REQ-137) */
+.chat-row {
+  display: flex;
+  margin-bottom: 0.6rem;
+}
+.chat-row:last-child {
+  margin-bottom: 0;
+}
+.chat-row--team {
+  justify-content: flex-start;
+}
+.chat-row--visitor {
+  justify-content: flex-end;
+}
+.chat-bubble {
+  max-width: 85%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.chat-bubble--team {
+  border-color: var(--color-border);
+  border-bottom-left-radius: 0.25rem;
+  background: var(--color-surface);
   color: var(--color-ink);
 }
-.chat-msg p {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
+.chat-bubble--visitor {
+  border-bottom-right-radius: 0.25rem;
+  background: var(--color-primary-light);
+  color: var(--color-ink);
 }
-.chat-notice {
-  margin: 0.85rem 0 0;
-  font-size: 0.8rem;
-  line-height: 1.5;
+.chat-bubble-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.chat-bubble-meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
   color: var(--color-slate);
 }
-.chat-actions {
-  margin: 0.85rem 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.5rem;
+
+/* Contact strip (TASK-039 / REQ-136): compact row of 44px targets. */
+.chat-strip {
+  flex: 0 0 auto;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
-.chat-action {
+.chat-strip-row {
   display: flex;
+  gap: 0.4rem;
+}
+.chat-strip-link {
+  display: inline-flex;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  padding: 0.6rem 1rem;
+  padding: 0 0.35rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-cloud);
   color: var(--color-ink);
+  font-size: 0.78rem;
   font-weight: 600;
   text-align: center;
   text-decoration: none;
 }
-.chat-action:hover,
-.chat-action:focus-visible {
-  background: var(--color-cloud);
+.chat-strip-link:hover,
+.chat-strip-link:focus-visible {
+  background: var(--color-surface);
   color: var(--color-primary-darker);
 }
-.chat-action--primary {
-  border-color: transparent;
-  background: var(--color-primary);
-}
-.chat-action--primary:hover,
-.chat-action--primary:focus-visible {
-  background: var(--color-primary-dark);
-  color: var(--color-ink);
-}
-.chat-hours {
-  margin: 0.85rem 0 0;
-  font-size: 0.8rem;
-  color: var(--color-muted);
+.chat-strip-note {
+  margin: 0.4rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--color-slate);
 }
 
-/* ---------- Chat example conversation (TASK-036 / REQ-132) ----------
-   Collapsed by default and explicitly labelled as a demo, not a live chat. */
-.chat-demo {
-  margin-top: 0.85rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+/* UI-only composer (TASK-040 / REQ-135, ADR-002) */
+.chat-composer {
+  flex: 0 0 auto;
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--color-border);
   background: var(--color-surface);
+  padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
 }
-.chat-demo-summary {
+.chat-composer-bar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.4rem;
+}
+.chat-field {
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 2.75rem;
-  padding: 0.7rem 0.9rem;
-  font-weight: 600;
-  color: var(--color-ink);
-  cursor: pointer;
-}
-/* Explicit expand indicator (BUG-010). `display: flex` suppresses the native
-   `::marker`, so the affordance is drawn here; rotates when expanded. This is
-   the chat demo control only - REQ-120's chevron removal covers the bottom nav. */
-.chat-demo-summary::after {
-  content: '';
-  flex: 0 0 auto;
-  margin-left: auto;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 0.15s ease-in-out;
-}
-.chat-demo[open] .chat-demo-summary::after {
-  transform: scaleY(-1) rotate(45deg);
-}
-.chat-demo-summary:hover,
-.chat-demo-summary:focus-visible {
-  color: var(--color-primary-darker);
-}
-.chat-demo-tag {
-  margin: 0 0.9rem 0.5rem;
-  padding: 0.3rem 0.5rem;
-  border-radius: 0.35rem;
-  background: var(--color-cloud);
-  color: var(--color-slate);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.chat-demo-list {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0 0.9rem 0.9rem;
-  list-style: none;
-}
-.chat-demo-msg {
-  display: grid;
-  gap: 0.15rem;
-  max-width: 92%;
-  padding: 0.5rem 0.65rem;
-  border-radius: 0.6rem;
-  font-size: 0.85rem;
-  line-height: 1.45;
-}
-.chat-demo-msg--visitor {
-  justify-self: end;
+  padding: 0 0.9rem;
   border: 1px solid var(--color-border);
+  border-radius: 9999px;
   background: var(--color-cloud);
-  color: var(--color-ink);
-}
-.chat-demo-msg--team {
-  justify-self: start;
-  background: var(--color-primary-light);
-  color: var(--color-ink);
-}
-.chat-demo-who {
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--color-slate);
+  font-size: 0.85rem;
 }
-.chat-demo-text {
-  margin: 0;
+.chat-field:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+.chat-send {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background: var(--color-cloud);
+  color: var(--color-slate);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: not-allowed;
+}
+.chat-send-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--color-slate);
 }
 
-/* ---------- Chat file picker, non-transmitting (TASK-036 / REQ-133) ---------- */
-.chat-attach {
-  margin-top: 0.85rem;
-}
+/* ---------- Chat attach control (TASK-036 / REQ-133, moved into the composer in v1.6) ---------- */
 .chat-attach-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   min-height: 2.75rem;
-  padding: 0.55rem 1rem;
+  padding: 0 0.6rem;
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-cloud);
   color: var(--color-ink);
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -645,7 +658,7 @@ body.sheet-open {
   background: var(--color-surface);
   color: var(--color-primary-darker);
 }
-.chat-attach:focus-within .chat-attach-btn {
+.chat-composer-bar:focus-within .chat-attach-btn {
   outline: 3px solid var(--color-primary-dark);
   outline-offset: 2px;
 }
@@ -731,9 +744,6 @@ body.chat-open {
 @media (prefers-reduced-motion: reduce) {
   .chat-panel {
     animation: none;
-  }
-  .chat-demo-summary::after {
-    transition: none;
   }
 }
 
