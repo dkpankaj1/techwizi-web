@@ -564,25 +564,9 @@ body.chat-open {
   }
 }
 
-/* Expandable bottom-nav item indicator (REQ-120) */
-.bottom-nav-link[data-sheet-trigger] {
-  position: relative;
-}
-.bottom-nav-link[data-sheet-trigger]::after {
-  content: '';
-  position: absolute;
-  top: 0.55rem;
-  left: calc(50% + 0.7rem);
-  width: 0.4rem;
-  height: 0.4rem;
-  border-top: 1.5px solid currentColor;
-  border-left: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  opacity: 0.75;
-}
-.bottom-nav-link[data-sheet-trigger][aria-expanded='true']::after {
-  transform: rotate(225deg);
-}
+/* Expandable bottom-nav items no longer show a chevron (client request
+   2026-12-07; requirements v1.5 amends REQ-120). Expandability is still
+   exposed to assistive tech via aria-haspopup="dialog" + aria-expanded. */
 
 @media (prefers-reduced-motion: reduce) {
   .sheet-panel {
